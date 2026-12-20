@@ -99,7 +99,7 @@ PROJECT-AUTOMATION
 │   ├── data_scara.xlsx          ← analysis workbook (explanation, cycles, FK check, charts)
 │   └── pick_place_poses.csv     ← joint values at all 24 picks and 24 places
 └── simulation/
-    ├── PCB_SCARA_LS3B401S.ttt   ← CoppeliaSim scene (open and press ▶)
+    ├── PCB_SCARA_LS3B401S.zip   ← CoppeliaSim scene (unzip → .ttt → open → ▶)
     ├── scripts/                 ← build_scene.lua · pcb_controller.lua · decorate_lab.lua
     ├── meshes/                  ← LS3-B401S link meshes from the STL model
     └── signs/                   ← sign textures
@@ -249,17 +249,17 @@ Over all **6,769 samples**, the largest difference between the FK equations and 
 
 ## ⬅️ 7. Inverse kinematics
 
-$$c_2 = \frac{x^2 + y^2 - a_1^2 - a_2^2}{2a_1a_2}, \qquad \theta_2 = \operatorname{atan2}\left(\pm\sqrt{1-c_2^2},\ c_2\right)$$
+$$c_2 = \frac{x^2 + y^2 - a_1^2 - a_2^2}{2a_1a_2}, \qquad \theta_2 = \mathrm{atan2}\left(\pm\sqrt{1-c_2^2},\quad c_2\right)$$
 
-$$\theta_1 = \operatorname{atan2}\big((a_1+a_2c_2)\,y - a_2s_2\,x,\ \ (a_1+a_2c_2)\,x + a_2s_2\,y\big)$$
+$$\theta_1 = \mathrm{atan2}\big((a_1+a_2c_2) y - a_2 s_2 x,\quad (a_1+a_2c_2) x + a_2 s_2 y\big)$$
 
 $$d_3 = d_1 - d_4 - z \qquad \theta_4 = \varphi - (\theta_1 + \theta_2)$$
 
-**Worked example:** QFP pad target $(x, y, z) = (278.0,\ 22.0,\ 63.4)$ mm, $\varphi = 0°$
+**Worked example:** QFP pad target $(x, y, z) = (278.0, 22.0, 63.4)$ mm, $\varphi = 0°$
 
 | Step | Value |
 |---|---|
-| $c_2 = (77{,}768 - 81{,}250)\,/\,78{,}750$ | −0.04422 |
+| $c_2 = (77768 - 81250) / 78750$ | −0.04422 |
 | $s_2 = +\sqrt{1 - c_2^2}$ | 0.99902 |
 | $\theta_2$ | **92.53°** |
 | $\theta_1$ | **−34.30°** |
@@ -343,7 +343,7 @@ Run: **4 boards, 24 ICs, 135.4 s** of simulated time at 100 % speed.
 
 ## ✅ 11. Conclusion
 
-A 4-DOF Epson LS3-B401S SCARA robot was modelled with DH parameters, solved with forward and inverse kinematics, and simulated in CoppeliaSim performing IC pick-and-place for PCB assembly. The hand-calculated kinematics match the simulation exactly. The cell assembled each board in about 25 s (≈ 108 boards/h, ≈ 651 ICs/h) with 100 % inspection pass. This shows how robot arms improve **efficiency, precision and production speed** in assembly lines, while cost, safety and flexibility still need careful planning.
+A 4-DOF Epson LS3-B401S SCARA robot was modelled with DH parameters, solved with forward and inverse kinematics, and simulated in CoppeliaSim performing IC pick-and-place for PCB assembly. The hand-calculated kinematics match the simulation to within 0.008 mm. The cell assembled each board in about 25 s (≈ 108 boards/h, ≈ 651 ICs/h) with 100 % inspection pass. This shows how robot arms improve **efficiency, precision and production speed** in assembly lines, while cost, safety and flexibility still need careful planning.
 
 ---
 

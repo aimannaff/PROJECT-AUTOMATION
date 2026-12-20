@@ -92,6 +92,7 @@ unzip simulation/PCB_SCARA_LS3B401S.zip -d simulation
 ```
 PROJECT-AUTOMATION
 ├── README.md                    ← this report
+├── robot/                       ← Epson LS3-B401S 3D model (STL) and renders
 ├── images/                      ← banner, screenshots, DH diagram, charts, demo GIFs
 ├── videos/                      ← simulation recordings (.mp4)
 ├── data/
@@ -170,6 +171,26 @@ The simulated cell places **2 QFP and 4 SOIC ICs** on each PCB.
 | Joint limits | J1 ±132°, J2 ±141°, J4 ±360° |
 | Rated payload | 3 kg |
 | End effector | Vacuum suction cup (25 mm) |
+
+### 🦾 Robot arm model
+
+<p align="center">
+  <img src="robot/robot_render.png" width="46%" alt="Epson LS3-B401S render">
+  <img src="robot/robot_exploded.png" width="52%" alt="Exploded view of the links">
+</p>
+
+The 3D model of the **Epson LS3-B401S** used in the simulation is in [`robot/`](robot):
+
+| File | Part | Joint |
+|---|---|---|
+| [`LS3-B401S.stl`](robot/LS3-B401S.stl) | Complete robot (original model, mm) | – |
+| [`LS3-B401S_base.stl`](robot/LS3-B401S_base.stl) | Base with J1 motor | fixed |
+| [`LS3-B401S_arm1.stl`](robot/LS3-B401S_arm1.stl) | Arm 1, 225 mm | J1 (revolute) |
+| [`LS3-B401S_arm2.stl`](robot/LS3-B401S_arm2.stl) | Arm 2, 175 mm | J2 (revolute) |
+| [`LS3-B401S_shaft.stl`](robot/LS3-B401S_shaft.stl) | Ball-screw spline shaft | J3 (prismatic) + J4 (revolute) |
+| [`LS3-B401S_duct.stl`](robot/LS3-B401S_duct.stl) | Cable duct | moves with arm 1 |
+
+The part files are in millimetres, Z-up, with the origin on the J1 axis at the base mounting surface. GitHub shows each STL as an interactive 3D view: click a file to rotate it.
 
 **Cell layout:** IC trays (QFP, SOIC) → PCB conveyor with stopper → overhead AOI camera → output magazine, inside a safety enclosure with a light curtain.
 

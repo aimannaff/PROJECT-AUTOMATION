@@ -108,7 +108,7 @@ PROJECT-AUTOMATION
 
 <br>
 
-## 🎯 1. Introduction
+## 1. Introduction
 
 Assembly lines in electronics manufacturing place thousands of small components on printed circuit boards (PCBs) every hour. Doing this by hand is slow, tiring and error-prone, so most lines now use robot arms.
 

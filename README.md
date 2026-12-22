@@ -1,4 +1,13 @@
 <h1 align="center">🤖 PROJECT-AUTOMATION</h1>
+
+## Declaration of AI Assistance
+
+This assignment was prepared with the assistance of **Claude AI and ChatGPT**. These AI tools were used as supporting resources for research, technical explanations, programming guidance, simulation development, troubleshooting, and the preparation of project documentation.
+
+The student is responsible for reviewing, verifying, understanding, and taking ownership of all submitted work.
+
+---
+
 <h3 align="center">Implementation of Robot Arm Simulation in Assembly Lines</h3>
 
 <p align="center">

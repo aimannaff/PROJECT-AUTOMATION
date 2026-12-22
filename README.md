@@ -2,7 +2,7 @@
 
 ## Declaration of AI Assistance
 
-This assignment was prepared with the assistance of **Claude AI and ChatGPT**. These AI tools were used as supporting resources for research, technical explanations, programming guidance, simulation development, troubleshooting, and the preparation of project documentation.
+This assignment was prepared with the assistance of **Claude AI and ChatGPT**. These AI tools were used as supporting resources for research, technical explanations, programming guidance, simulation development, troubleshooting and the preparation of project documentation.
 
 The student is responsible for reviewing, verifying, understanding, and taking ownership of all submitted work.
 
@@ -66,7 +66,7 @@ This is a simulation of an SMT (surface-mount) assembly cell. A 4-axis SCARA rob
 
 <br>
 
-## ⚙️ Installation
+## Installation
 
 **Requirement:** [CoppeliaSim Edu 4.10](https://www.coppeliarobotics.com/) (free for education).
 
@@ -92,7 +92,7 @@ unzip simulation/PCB_SCARA_LS3B401S.zip -d simulation
 ./coppeliaSim.sh "$(pwd)/simulation/PCB_SCARA_LS3B401S.ttt"   # run from your CoppeliaSim folder
 ```
 
-> 💡 The `.ttt` scene is self-contained. While it runs, the controller writes `joint_log.csv` next to the scene: joint angles, tool position and robot state every 20 ms.
+> The `.ttt` scene is self-contained. While it runs, the controller writes `joint_log.csv` next to the scene: joint angles, tool position and robot state every 20 ms.
 
 <br>
 
@@ -131,7 +131,7 @@ Assembly lines in electronics manufacturing place thousands of small components 
 
 <br>
 
-## 🦾 2. Types of robotic arms
+## 2. Types of robotic arms
 
 | Type | Axes / structure | Typical assembly-line use | Example |
 |---|---|---|---|

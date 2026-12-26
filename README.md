@@ -1,260 +1,152 @@
 # PROJECT-AUTOMATION
 
-## Declaration of AI Assistance
-
-This assignment was completed with help from **Claude AI and ChatGPT**. They were used as support tools for research, explanations, coding, CoppeliaSim simulation, troubleshooting and report preparation. The student is responsible for checking the information and understanding the work submitted.
-
----
-
 ## Implementation of Robot Arm Simulation in Assembly Lines
 
-This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them onto a printed circuit board (PCB).
+### Automated IC Pick-and-Place for PCB Assembly
 
-[![Project banner](images/banner.png)](images/banner.png)
+This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them on a printed circuit board (PCB).
 
-The simulation represents a surface-mount technology (SMT) assembly line. It uses QFP and SOIC chips, trays, a PCB conveyor and a camera to check the completed board.
+## Declaration of AI Assistance
 
-<table align="center">
-  <tr>
-    <td align="center"><b>Top view</b></td>
-    <td align="center"><b>Operator view (200% speed)</b></td>
-  </tr>
-  <tr>
-    <td><img src="images/demo_top_view.gif" width="420" alt="Top view demo"></td>
-    <td><img src="images/demo_front_view.gif" width="420" alt="Front view demo"></td>
-  </tr>
-</table>
-
-### Main simulation results
-
-| Measurement | Result |
-|---|---:|
-| Time for one board (6 ICs) | 25.24 s |
-| Time for one IC | 3.84 s |
-| Estimated production | About 108 boards/hour |
-| Maximum FK difference from simulation | 0.008 mm |
-| AOI inspection result | 100% pass |
-
-## Contents
-
-1. Installation
-2. Project folder structure
-3. Introduction
-4. Types of robotic arms
-5. Manufacturing process and assembly types
-6. Case study
-7. Denavit–Hartenberg (DH) parameters
-8. Forward kinematics
-9. Inverse kinematics
-10. CoppeliaSim simulation
-11. Results
-12. Advantages, disadvantages and other issues
-13. Conclusion
-14. References
+Claude AI and ChatGPT were used as support tools for this assignment. They helped with research, explanations, coding guidance, simulation troubleshooting and report writing. The student is responsible for checking the work and understanding the information submitted.
 
 ---
 
-## 1. Installation
+## 1. Robot arm type and name
 
-The project uses [CoppeliaSim Edu 4.10](https://www.coppeliarobotics.com/).
+The robot used in this project is the **Epson LS3-B401S SCARA robot**. SCARA means *Selective Compliance Assembly Robot Arm*.
 
-### Windows
+It has four degrees of freedom (4-DOF):
 
-1. Install [Git for Windows](https://git-scm.com/download/win).
-2. Open Git Bash and enter:
-
-~~~bash
-mkdir robotics && cd robotics
-git clone https://github.com/aimannaff/PROJECT-AUTOMATION.git
-cd PROJECT-AUTOMATION
-~~~
-
-3. Extract `simulation/PCB_SCARA_LS3B401S.zip`. It contains the CoppeliaSim scene.
-4. Open CoppeliaSim.
-5. Select **File → Open scene** and open `simulation/PCB_SCARA_LS3B401S.ttt`.
-6. Press **Start simulation**.
-
-### Linux
-
-~~~bash
-mkdir -p ~/robotics && cd ~/robotics
-git clone https://github.com/aimannaff/PROJECT-AUTOMATION.git
-cd PROJECT-AUTOMATION
-unzip simulation/PCB_SCARA_LS3B401S.zip -d simulation
-./coppeliaSim.sh "$(pwd)/simulation/PCB_SCARA_LS3B401S.ttt"
-~~~
-
-During the simulation, the controller records the joint angles, tool position and robot state every 20 ms in a CSV file.
-
-## 2. Project folder structure
-
-The repository is arranged into these folders:
-
-~~~text
-PROJECT-AUTOMATION
-├── README.md
-├── robot/                       Robot 3D model and renders
-├── images/                      Project pictures, diagrams and charts
-├── videos/                      Simulation videos
-├── data/
-│   ├── joint_log.csv             Simulation data
-│   ├── data_scara.xlsx            Data analysis and charts
-│   └── pick_place_poses.csv       Robot joint values for pick and place
-└── simulation/
-    ├── PCB_SCARA_LS3B401S.zip    CoppeliaSim scene
-    ├── scripts/                  Lua scripts
-    ├── meshes/                   Robot link meshes
-    └── signs/                    Sign images
-~~~
-
-## 3. Introduction
-
-Robots are often used in electronics manufacturing because they can place small components quickly and repeatedly. Manual placement can take more time and may cause mistakes when many components need to be placed.
-
-The aim of this project is to simulate an Epson LS3-B401S SCARA robot picking IC components from trays and placing them onto a PCB.
-
-The project looks at three main points:
-
-| Focus | What is measured |
-|---|---|
-| Efficiency | Time needed to complete one board and one IC |
-| Precision | Difference between the calculated and simulated robot position |
-| Production speed | Number of boards and ICs completed in one hour |
-
-## 4. Types of robotic arms
-
-There are different types of robots used in manufacturing.
-
-| Robot type | Main movement | Common use |
+| Joint | Type | Function |
 |---|---|---|
-| Articulated | Several rotating joints | Welding, painting and machine handling |
-| SCARA | Two horizontal rotating joints, one vertical linear joint and one tool rotation | Pick-and-place and electronics assembly |
-| Cartesian / gantry | Linear movement in X, Y and Z | Moving parts over a large area |
-| Delta | Parallel arms connected to one moving platform | Fast handling of light products |
-| Cylindrical | Rotating base and linear movement | Loading and transferring parts |
-| Collaborative robot (cobot) | Usually 6 or 7 joints, designed to work near people | Assembly and handling tasks |
+| J1 | Revolute | Rotates the first arm around the base |
+| J2 | Revolute | Moves the second arm left and right |
+| J3 | Prismatic | Moves the tool up and down |
+| J4 | Revolute | Rotates the end effector |
 
-### Why was a SCARA robot selected?
+A SCARA robot is suitable for pick-and-place work because it can move quickly in the horizontal direction and move vertically to pick up or place components.
 
-A SCARA robot can move quickly in the horizontal direction and move vertically to pick up or place a component. This makes it suitable for placing IC components onto a PCB.
+### Other common robot arm types
 
-## 5. Manufacturing process and assembly types
-
-Manufacturing processes can be divided into several types:
-
-- **Continuous production:** Products or materials are made continuously.
-- **Batch production:** Products are made in groups.
-- **Mass production:** Large quantities of the same product are made.
-- **Job shop production:** Different products are made based on specific orders.
-
-PCB assembly is a type of mass production because many boards can be assembled using a similar process.
-
-### Types of assembly
-
-| Type | Explanation |
+| Robot type | Common use |
 |---|---|
-| Manual assembly | Workers place the components by hand. |
-| Semi-automated assembly | Machines or robots help workers with some tasks. |
-| Fixed automation | Equipment is designed for a specific product or task. |
-| Programmable automation | The equipment can be reprogrammed for different tasks. |
-
-### PCB assembly process
-
-The main steps in a typical SMT line are:
-
-~~~text
-Solder paste printing
-        ↓
-Pick-and-place robot
-        ↓
-AOI inspection
-        ↓
-Reflow oven
-~~~
-
-This project focuses on the pick-and-place stage.
-
-## 6. Case study: SCARA robot in PCB assembly
-
-The project uses an Epson LS3-B401S SCARA robot to place six IC components on each PCB: two QFP chips and four SOIC chips.
-
-### Robot specifications used in the project
-
-| Item | Value |
-|---|---|
-| Robot | Epson LS3-B401S |
-| Robot type | 4-DOF SCARA |
-| Arm 1 length | 225 mm |
-| Arm 2 length | 175 mm |
-| Total reach used | 400 mm |
-| J3 vertical stroke | 150 mm |
-| Joint limits | J1 ±132°, J2 ±141°, J4 ±360° |
-| Rated payload | 3 kg |
-| End effector | 25 mm vacuum suction cup |
+| Articulated | Welding, painting and machine handling |
+| SCARA | Electronics assembly and pick-and-place |
+| Cartesian | Moving parts along X, Y and Z axes |
+| Delta | Fast picking of small and light products |
+| Cylindrical | Loading and transferring materials |
 
 ### Robot model
 
 <p align="center">
-  <img src="robot/robot_render.png" width="46%" alt="Epson LS3-B401S render">
-  <img src="robot/robot_exploded.png" width="52%" alt="Exploded view of the links">
+  <img src="robot/robot_render.png" width="46%" alt="Epson LS3-B401S robot">
+  <img src="robot/robot_exploded.png" width="52%" alt="Robot parts">
 </p>
 
-The robot model files are stored in the `robot/` folder.
+The robot model and its separated parts are stored in the `robot/` folder.
 
-| File | Part |
+| Part file | Description |
 |---|---|
-| `LS3-B401S.stl` | Complete robot model |
-| `LS3-B401S_base.stl` | Robot base |
-| `LS3-B401S_arm1.stl` | First arm, 225 mm |
-| `LS3-B401S_arm2.stl` | Second arm, 175 mm |
+| `LS3-B401S.stl` | Complete robot |
+| `LS3-B401S_base.stl` | Base |
+| `LS3-B401S_arm1.stl` | First arm |
+| `LS3-B401S_arm2.stl` | Second arm |
 | `LS3-B401S_shaft.stl` | Vertical shaft |
 | `LS3-B401S_duct.stl` | Cable duct |
 
-The model dimensions are in millimetres. The parts are arranged with the Z-axis pointing upwards and the origin at the J1 axis on the base mounting surface.
+The link dimensions used in this simulation are 225 mm for Arm 1 and 175 mm for Arm 2. The total horizontal reach used in the model is 400 mm. The rated payload is 3 kg.
 
-### Layout of the assembly cell
+## 2. Case study: IC pick-and-place for PCB assembly
 
-The cell contains IC trays, a PCB conveyor, a stopper, an overhead AOI camera, an output magazine and a safety enclosure.
+The case study is an electronics assembly line. The robot is used to pick IC components from trays and place them at the correct positions on a PCB.
+
+The simulation uses:
+- Two QFP chips and four SOIC chips on each PCB.
+- A vacuum suction cup to pick up the chips.
+- A conveyor to move the PCB.
+- An AOI camera to check the board after placement.
+
+### Assembly cell
 
 <p align="center">
-  <img src="images/top_view.jpg" width="49%" alt="Top view">
-  <img src="images/front_view.jpg" width="49%" alt="Operator view">
+  <img src="images/top_view.jpg" width="49%" alt="Top view of the assembly cell">
+  <img src="images/front_view.jpg" width="49%" alt="Front view of the assembly cell">
 </p>
 
-### Pick-and-place steps
+### Pick-and-place sequence
 
-1. A PCB moves along the conveyor.
-2. The robot moves to the IC tray.
-3. The vacuum gripper picks up an IC.
-4. The robot moves the IC to the PCB.
-5. The robot places the IC in the correct position.
-6. The robot repeats the process until all six ICs are placed.
-7. The AOI camera checks the PCB.
-8. The completed PCB moves to the output magazine.
+1. The PCB moves along the conveyor and stops at the work area.
+2. The robot moves to the tray and lowers the suction cup.
+3. The suction cup picks up one IC.
+4. The robot lifts the IC and moves to the PCB.
+5. The robot places the IC at the required position and releases it.
+6. The robot repeats the steps for the remaining five ICs.
+7. The camera checks the PCB.
+8. The completed PCB moves to the output area.
 
-## 7. Denavit–Hartenberg (DH) parameters
+The simulation views are shown below.
 
-The DH method is used to describe the position and movement of each robot joint. It uses four parameters: θ, d, a and α.
+<table align="center">
+  <tr>
+    <td align="center"><b>Top view</b></td>
+    <td align="center"><b>Front view</b></td>
+  </tr>
+  <tr>
+    <td><img src="images/demo_top_view.gif" width="420" alt="Top view simulation"></td>
+    <td><img src="images/demo_front_view.gif" width="420" alt="Front view simulation"></td>
+  </tr>
+</table>
 
-The DH frame diagram used in this project is shown below.
+## 3. Manufacturing process and assembly type
 
-<p align="center"><img src="images/dh_frames.png" width="95%" alt="DH frames"></p>
+PCB production is a **discrete manufacturing process** because separate parts are assembled to make a finished product. It is also commonly produced in large quantities, so it is related to **mass production**.
 
-In this model, all joint axes are vertical, so the twist angle α is zero for every joint.
+The PCB assembly process used as a reference is:
 
-| Joint | θ | d (m) | a (m) | α | Joint type | Range used in simulation |
-|:-:|:-:|:-:|:-:|:-:|---|---|
-| 1 | θ₁* | d₁ = 0.1445 | 0.225 | 0 | Revolute | −116.0° to 33.8° |
-| 2 | θ₂* | 0 | 0.175 | 0 | Revolute | 0° to 120.0° |
-| 3 | 0 | −d₃* | 0 | 0 | Prismatic | 0 to 99.5 mm |
-| 4 | θ₄* | −d₄ = −0.025 | 0 | 0 | Revolute | −135.8° to 109.2° |
+~~~text
+Solder paste printing
+        ↓
+IC pick-and-place
+        ↓
+AOI inspection
+        ↓
+Reflow soldering
+~~~
 
-*The starred values are joint variables. The d₃ value is negative because the shaft moves downwards. The d₄ value represents the suction tool length.*
+The robot in this project performs the pick-and-place stage.
 
-<details>
-<summary><b>Show transformation matrices</b></summary>
+The assembly method is **programmable automation**. The robot follows a programmed sequence, and its positions can be changed when the PCB layout or component positions are changed.
 
-The general DH transformation matrix when α = 0 is:
+## 4. Denavit–Hartenberg (DH) parameters
+
+The Denavit–Hartenberg (DH) method is used to describe the links and joints of a robot arm. It uses four parameters:
+
+- **θ (theta):** angle of a revolute joint.
+- **d:** distance along the joint axis.
+- **a:** length between joint axes.
+- **α (alpha):** angle between joint axes.
+
+The DH coordinate frames used for this SCARA model are shown below.
+
+<p align="center"><img src="images/dh_frames.png" width="95%" alt="DH coordinate frames"></p>
+
+For this model, the Z-axes are chosen in the same direction, so the twist angles are zero. This is the frame convention used for the calculations and the CoppeliaSim controller in this project.
+
+### DH parameter table
+
+The dimensions below are the values used in the project model. The downward movement of J3 is represented by a negative displacement.
+
+| Joint | θᵢ | dᵢ (m) | aᵢ (m) | αᵢ |
+|---|---|---:|---:|---:|
+| 1 | θ₁ | 0.1445 | 0.225 | 0° |
+| 2 | θ₂ | 0 | 0.175 | 0° |
+| 3 | 0 | −q₃ | 0 | 0° |
+| 4 | θ₄ | −0.025 | 0 | 0° |
+
+Here, q₃ is the downward movement of the vertical shaft, and 0.025 m is the distance from the last joint to the suction tool tip.
+
+The lecture notes show that the DH transformation matrix is used to connect one coordinate frame to the next. For the frame convention used here, where α = 0°, it becomes:
 
 $$
 {}^{i-1}T_i =
@@ -266,30 +158,19 @@ $$
 \end{bmatrix}
 $$
 
-The complete transformation matrix is:
+The complete transformation is found by multiplying the four joint transformations:
 
 $$
-{}^{0}T_4 = {}^{0}T_1\,{}^{1}T_2\,{}^{2}T_3\,{}^{3}T_4 =
-\begin{bmatrix}
-c_{124} & -s_{124} & 0 & a_1c_1 + a_2c_{12} \\
-s_{124} & c_{124} & 0 & a_1s_1 + a_2s_{12} \\
-0 & 0 & 1 & d_1 - d_3 - d_4 \\
-0 & 0 & 0 & 1
-\end{bmatrix}
+{}^{0}T_4 = {}^{0}T_1\,{}^{1}T_2\,{}^{2}T_3\,{}^{3}T_4
 $$
 
-where:
+The DH frame assignment can be different depending on the direction chosen for each coordinate axis. The important point is to use one frame convention consistently for the table, equations and robot model.
 
-- $c_{12} = \cos(\theta_1+\theta_2)$
-- $c_{124} = \cos(\theta_1+\theta_2+\theta_4)$
+## 5. Forward kinematics
 
-</details>
+Forward kinematics calculates the position of the robot tool from the joint values.
 
-## 8. Forward kinematics
-
-Forward kinematics is used to calculate the robot tool position from the joint values.
-
-The equations used in this project are:
+For this SCARA robot, the tool position relative to the robot base is:
 
 $$
 x = a_1\cos\theta_1 + a_2\cos(\theta_1+\theta_2)
@@ -300,166 +181,193 @@ y = a_1\sin\theta_1 + a_2\sin(\theta_1+\theta_2)
 $$
 
 $$
-z = d_1 - d_3 - d_4
-\qquad
-\varphi = \theta_1 + \theta_2 + \theta_4
+z = d_1 - q_3 - 0.025
+$$
+
+The tool orientation is:
+
+$$
+\phi = \theta_1+\theta_2+\theta_4
 $$
 
 ### Example calculation
 
-The following values are taken from the simulation at t = 9.62 s, when the first QFP chip was placed:
+One example from the simulation is the first QFP placement:
 
-- θ₁ = −34.30°
-- θ₂ = 92.53°
-- d₃ = 56.1 mm
-- θ₄ = −58.24°
+| Joint value | Value |
+|---|---:|
+| θ₁ | −34.30° |
+| θ₂ | 92.53° |
+| q₃ | 56.1 mm |
+| θ₄ | −58.24° |
 
-| Position | Calculation | Result | CoppeliaSim |
-|---|---|---:|---:|
-| x | 225 cos(−34.30°) + 175 cos(58.24°) | 278.0 mm | 278.0 mm |
-| y | 225 sin(−34.30°) + 175 sin(58.24°) | 22.0 mm | 22.0 mm |
-| z | 144.5 − 56.1 − 25 | 63.4 mm | 63.4 mm |
-| φ | −34.30° + 92.53° − 58.24° | 0.00° | 0.00° |
-
-For all 6,769 simulation samples, the largest difference between the forward kinematics calculation and the simulated tool position was 0.008 mm.
-
-## 9. Inverse kinematics
-
-Inverse kinematics is used to calculate the joint values needed to move the robot tool to a target position.
-
-The equations used are:
+Using a₁ = 225 mm and a₂ = 175 mm:
 
 $$
-c_2 = \frac{x^2 + y^2 - a_1^2 - a_2^2}{2a_1a_2},
+x = 225\cos(-34.30^\circ)+175\cos(58.23^\circ)
+$$
+
+$$
+x \approx 278.0\text{ mm}
+$$
+
+$$
+y = 225\sin(-34.30^\circ)+175\sin(58.23^\circ)
+$$
+
+$$
+y \approx 22.0\text{ mm}
+$$
+
+$$
+z = 144.5-56.1-25 = 63.4\text{ mm}
+$$
+
+The calculated tool position is approximately **(278.0, 22.0, 63.4) mm** relative to the robot base.
+
+## 6. Inverse kinematics
+
+Inverse kinematics calculates the joint values needed to move the tool to a given position.
+
+For the two horizontal links:
+
+$$
+c_2 = \frac{x^2+y^2-a_1^2-a_2^2}{2a_1a_2}
+$$
+
+$$
+s_2 = \pm\sqrt{1-c_2^2}
 \qquad
-\theta_2 = \mathrm{atan2}\left(\pm\sqrt{1-c_2^2},\quad c_2\right)
+\theta_2 = \operatorname{atan2}(s_2,c_2)
 $$
 
 $$
-\theta_1 = \mathrm{atan2}\big((a_1+a_2c_2)y-a_2s_2x,\quad (a_1+a_2c_2)x+a_2s_2y\big)
+\theta_1 =
+\operatorname{atan2}(y,x) -
+\operatorname{atan2}(a_2s_2,a_1+a_2c_2)
 $$
 
+The vertical and tool rotation values are:
+
 $$
-d_3 = d_1 - d_4 - z
+q_3 = d_1-z-0.025
 \qquad
-\theta_4 = \varphi - (\theta_1 + \theta_2)
+\theta_4 = \phi-(\theta_1+\theta_2)
 $$
 
-### Example calculation
+### Example result
 
-The target position for the QFP pad is:
-
-- x = 278.0 mm
-- y = 22.0 mm
-- z = 63.4 mm
-- φ = 0°
+For the target position (278.0, 22.0, 63.4) mm and tool orientation φ = 0°:
 
 | Step | Result |
 |---|---:|
-| c₂ = (77768 − 81250) / 78750 | −0.04422 |
-| s₂ = +√(1 − c₂²) | 0.99902 |
+| c₂ | −0.04422 |
+| s₂ (positive solution) | 0.99902 |
 | θ₂ | 92.53° |
 | θ₁ | −34.30° |
-| d₃ = 144.5 − 25 − 63.4 | 56.1 mm |
-| θ₄ = 0 − (−34.30 + 92.53) | −58.24° |
-| Other elbow solution (s₂ < 0) | θ₁ = 43.35°, θ₂ = −92.53° |
+| q₃ = 144.5 − 63.4 − 25 | 56.1 mm |
+| θ₄ = 0 − (−34.30 + 92.53) | −58.23° (approximately −58.24° in the log) |
 
-The controller selects the elbow solution closest to the robot's current position. This helps prevent the arm from suddenly changing to the other elbow position.
+There can be more than one solution for the two rotating joints. The controller selects a solution that is closest to the robot's current position and is within the joint limits.
 
-## 10. CoppeliaSim simulation
+## 7. CoppeliaSim simulation
 
-CoppeliaSim was selected because it supports robot models, Lua scripts and vision sensors. It also allows the robot movement to be tested in a virtual environment.
+CoppeliaSim was used to build and run the robot assembly cell. The simulation includes the SCARA robot, joints, suction tool, IC trays, PCB conveyor and AOI camera.
 
-### Robot model and controller
+The controller uses inverse kinematics to find the joint positions. It then moves the joints through a smooth sequence to pick and place each IC.
 
-The simulation includes:
+### Simulation files
 
-- The LS3-B401S robot model, separated into the base, arm 1, arm 2, shaft and cable duct.
-- Four robot joints.
-- A vacuum gripper for picking up IC components.
-- QFP and SOIC component trays.
-- A PCB conveyor and stopper.
-- An AOI camera and an output magazine.
-- A Lua controller for the robot movement and pick-and-place process.
+The repository contains:
+- `simulation/PCB_SCARA_LS3B401S.zip` – the prepared CoppeliaSim scene.
+- `simulation/scripts/` – Lua scripts used to build the cell and control the robot.
+- `simulation/meshes/` – mesh data for the robot parts.
 
-The simulation records data every 20 ms in `data/joint_log.csv`.
+To run the prepared scene:
+
+1. Download and extract `simulation/PCB_SCARA_LS3B401S.zip`.
+2. Open CoppeliaSim.
+3. Select **File → Open scene**.
+4. Open `PCB_SCARA_LS3B401S.ttt`.
+5. Press **Start simulation**.
+
+[Open the simulation folder](simulation/)
 
 ### Simulation videos
 
-The full simulation recordings are available below:
+- [Top-view video](videos/scara_top_view.mp4)
+- [Front-view video](videos/scara_front_view.mp4)
 
-- [Top-view simulation video](videos/scara_top_view.mp4)
-- [Front-view simulation video](videos/scara_front_view.mp4) (recorded at 200% speed)
+## 8. Results: efficiency, precision and production speed
 
-## 11. Results
+The results below are from the project simulation data. They are simulation results, not measurements from a real factory robot.
 
-The simulation run included four PCBs and 24 IC components. The total simulated time was 135.4 seconds at 100% speed.
+### Main results
 
 | Measurement | Result |
 |---|---:|
-| Average time for one board (first pick to AOI end) | 25.24 s |
-| Average time for one IC (pick and place) | 3.84 s |
-| Average board period, including conveyor | 33.21 s |
+| Average time from first pick to end of AOI check | 25.24 s per board |
+| Average pick-and-place time | 3.84 s per IC |
+| Average board period including conveyor movement | 33.21 s |
 | Estimated production rate | About 108 boards/hour |
 | Estimated IC production rate | About 651 ICs/hour |
-| AOI inspection pass rate | 100% (4 out of 4 boards) |
-| Maximum FK difference from simulation | 0.008 mm |
-| Maximum J3 stroke used | 99.5 mm out of 150 mm |
+| Maximum FK position difference from simulation log | 0.008 mm |
+| AOI check recorded in the simulation run | 4 out of 4 boards passed |
 
-### Result charts
+### Results charts
 
-<p align="center"><img src="images/cycle_time.png" width="70%" alt="Cycle time"></p>
+<p align="center"><img src="images/cycle_time.png" width="70%" alt="Cycle time chart"></p>
 
-<p align="center"><img src="images/joint_angles.png" width="95%" alt="Joint angles"></p>
+<p align="center"><img src="images/joint_angles.png" width="95%" alt="Joint angles chart"></p>
 
-<p align="center"><img src="images/j3_stroke.png" width="95%" alt="J3 stroke"></p>
+<p align="center"><img src="images/j3_stroke.png" width="95%" alt="J3 stroke chart"></p>
 
-<p align="center"><img src="images/tcp_path.png" width="480" alt="Tool path"></p>
+<p align="center"><img src="images/tcp_path.png" width="480" alt="Tool path chart"></p>
 
 ### Discussion
 
-**Efficiency:** Each board took between 24.3 and 26.0 seconds. The time difference between boards was small. Picking the ICs took the longest because the vertical shaft needed to move down to the trays.
+**Efficiency:** The robot repeats the same pick-and-place steps for each IC. The average time from the first pick until the end of the AOI check was 25.24 seconds per board.
 
-**Precision:** The forward kinematics results were close to the CoppeliaSim tool positions, with a maximum difference of 0.008 mm. All four boards passed the simulated camera inspection. The J4 joint also rotated the SOIC chips by 90° before placement.
+**Precision:** The forward kinematics position was compared with the position recorded in the simulation log. The maximum difference was about 0.008 mm. The AOI camera check also recorded a pass result for the four simulated boards. This camera result is only a simulation check.
 
-**Production speed:** The simulation result was about 108 boards or 651 ICs per hour. This is an estimated rate based on the simulated process.
+**Production speed:** The average board period, including conveyor movement, was 33.21 seconds. This gives an estimated production rate of about 108 boards per hour. Since each board has six ICs, the estimated rate is about 651 ICs per hour.
 
-## 12. Advantages, disadvantages and other issues
+## 9. Advantages, disadvantages and other issues
 
 | Advantages | Disadvantages |
 |---|---|
-| Fast movement and consistent cycle time | High initial cost |
-| Repeatable component placement | Limited reach and payload (400 mm and 3 kg) |
-| Can work continuously | Needs programming and maintenance |
-| Camera inspection can help check product quality | Less flexible for unusual tasks |
-| Reduces repetitive manual work | A machine breakdown can stop production |
+| Can place components quickly | High initial cost |
+| Repeats the same movement consistently | Limited reach and payload |
+| Reduces repetitive manual work | Needs programming and maintenance |
+| Can work for long periods | A breakdown can stop the process |
+| Helps improve production output | Less flexible for unusual parts or tasks |
 
-### Other issues
+Other points to consider:
+- **Safety:** A real robot cell needs proper guarding and safety devices.
+- **ESD protection:** ICs are sensitive to static electricity, so grounding and ESD protection are important.
+- **Maintenance:** The robot, gripper and sensors need regular checking.
+- **Workers:** Staff need training to operate and maintain the automated system.
+- **Simulation limits:** The CoppeliaSim model does not fully include real friction, backlash, vibration or sensor errors. The result should be checked on a real robot before industrial use.
 
-- **Safety:** The robot area needs suitable guarding and safety systems, such as light curtains.
-- **Workers:** Automation can reduce repetitive tasks, but trained technicians and programmers are still needed.
-- **ESD protection:** IC components can be damaged by static electricity. ESD mats and grounding should be used.
-- **Simulation and real operation:** The simulation does not fully represent friction, backlash, vibration or sensor noise. A real robot may have larger errors and longer cycle times. Further testing on the actual robot would be needed.
+## 10. Conclusion
 
-## 13. Conclusion
+This project shows how an Epson LS3-B401S SCARA robot can be used for IC pick-and-place in PCB assembly. The robot type, manufacturing process and application were explained. DH parameters were assigned, and forward and inverse kinematics were used to calculate the robot tool position and joint values.
 
-This project demonstrates how an Epson LS3-B401S SCARA robot can be used for IC pick-and-place in PCB assembly. The robot model was studied using DH parameters, forward kinematics and inverse kinematics, and its movement was simulated in CoppeliaSim.
+The CoppeliaSim scene demonstrates the robot picking ICs from trays and placing them on a PCB. The simulation results show a board period of about 33.21 seconds and an estimated production rate of about 108 boards per hour. The maximum difference between the forward kinematics calculation and the simulation log was about 0.008 mm.
 
-Based on the simulation, one board took an average of 25.24 seconds to complete, with an estimated production rate of about 108 boards per hour. The maximum difference between the forward kinematics calculation and the simulated position was 0.008 mm.
-
-The project shows that a SCARA robot can help make PCB assembly faster and more consistent. However, cost, safety, maintenance and testing with a real robot should also be considered.
+Overall, the robot can help improve efficiency, placement consistency and production speed. However, cost, safety, maintenance and real-world testing should also be considered.
 
 ---
 
-## 14. References
+## References
 
-1. ROS 2 Documentation, *Installation (Webots) on Windows*. https://docs.ros.org/en/humble/Tutorials/Advanced/Simulators/Webots/Installation-Windows.html
-2. MathWorks, *Get Started with ROS 2*. https://www.mathworks.com/help/ros/ug/get-started-with-ros-2.html
-3. Cyberbotics, *Webots robot simulator*. https://cyberbotics.com/
-4. Coppelia Robotics, *CoppeliaSim*. https://www.coppeliarobotics.com/
-5. C. Urrea and P. Sari, "Symmetry-Driven Fault-Tolerant Synchronization in Multi-Robot Systems: Comparative Simulation of Adaptive Neural and Classical Controllers," *Symmetry*, vol. 17, 591, 2025. https://doi.org/10.3390/sym17040591
-6. Seiko Epson, *LS-B Series SCARA Robots* (LS3-B401S specifications).
+1. KKMM4833 Manufacturing Automation, *Topic 6: Robotic Arm Position Analysis*, lecture slides.
+2. KKMM4833 Manufacturing Automation, *Topic 7-1: Introduction to Robot Arm Kinematics*, lecture slides.
+3. KKMM4833 Manufacturing Automation, *Topic 8-1b: Forward Kinematics*, lecture slides.
+4. KKMM4833 Manufacturing Automation, *Topic 8-2: Denavit–Hartenberg Algorithms*, lecture slides.
+5. KKMM4833 Manufacturing Automation, *Topic 8-5: Example of Robot Kinematics*, lecture slides.
+6. Coppelia Robotics, *CoppeliaSim*. https://www.coppeliarobotics.com/
+7. Seiko Epson, *LS-B Series SCARA Robots*. https://global.epson.com/products/robots/
+8. C. Urrea and P. Sari, "Symmetry-Driven Fault-Tolerant Synchronization in Multi-Robot Systems: Comparative Simulation of Adaptive Neural and Classical Controllers," *Symmetry*, vol. 17, 591, 2025. https://doi.org/10.3390/sym17040591
 
-## Team
-
-**Group 2:** Implementation of Robot Arm Simulation in Assembly Lines.
+*Note: Reference 8 studies synchronization between two SCARA robots in MATLAB/Simulink. This project is a separate, single-robot PCB pick-and-place simulation in CoppeliaSim.*

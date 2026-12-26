@@ -240,13 +240,13 @@ $$
 $$
 s_2 = \pm\sqrt{1-c_2^2}
 \qquad
-\theta_2 = \operatorname{atan2}(s_2,c_2)
+\theta_2 = \mathrm{atan2}(s_2,c_2)
 $$
 
 $$
 \theta_1 =
-\operatorname{atan2}(y,x) -
-\operatorname{atan2}(a_2s_2,a_1+a_2c_2)
+\mathrm{atan2}(y,x) -
+\mathrm{atan2}(a_2s_2,a_1+a_2c_2)
 $$
 
 The vertical and tool rotation values are:

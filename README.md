@@ -6,6 +6,8 @@
 
 This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them on a printed circuit board (PCB).
 
+<p align="center"><img src="images/banner.png" width="100%" alt="Project banner"></p>
+
 ## Declaration of AI Assistance
 
 Claude AI and ChatGPT were used as support tools for this assignment. They helped with research, explanations, coding guidance, simulation troubleshooting and report writing. The student is responsible for checking the work and understanding the information submitted.

@@ -6,9 +6,25 @@
 
 ### Interactive 3D viewer
 
-[**Click here to open the 3D SCARA robot animation viewer**](https://aimannaff.github.io/PROJECT-AUTOMATION/)
+[**Open the 3D SCARA robot animation viewer**](https://aimannaff.github.io/PROJECT-AUTOMATION/)
 
 The viewer shows the Epson LS3-B401S robot, PCB workcell and recorded pick-and-place animation.
+
+### Project repository
+
+[**Open the PROJECT-AUTOMATION GitHub repository**](https://github.com/aimannaff/PROJECT-AUTOMATION)
+
+To view the project files:
+1. Open the repository using the link above.
+2. Browse the folders such as `robot`, `simulation`, `images`, `videos` and `data`.
+3. To view the website source, click `index.html`.
+4. To open the prepared CoppeliaSim project files, open the `simulation` folder and download `PCB_SCARA_LS3B401S.zip`.
+
+If the 3D viewer link does not open, GitHub Pages may not be enabled yet. The repository owner can enable it here:
+
+[**Open GitHub Pages settings**](https://github.com/aimannaff/PROJECT-AUTOMATION/settings/pages)
+
+Then select **Deploy from a branch**, choose branch `main` and folder `/(root)`, and click **Save**. Once publishing is complete, open the 3D viewer link above.
 
 This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them on a printed circuit board (PCB).
 

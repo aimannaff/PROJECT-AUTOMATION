@@ -479,36 +479,7 @@ function buildCell(){
  makeBox(.06,.06,.05,accent,.81,-.36,.025);
  makeCylinder(.04,.04,.02,red,.81,-.36,.06);
 
- // Safety enclosure: posts, beams, transparent panels, light curtain and HMI.
- const XE=.78,YE=.70,HE=2,zBase=-.75;
- for(const sx of [-1,1])for(const sy of [-1,1])makeBox(.04,.04,HE,aluminium,sx*XE,sy*YE,zBase+HE/2);
- for(const sy of [-1,1]){
-  makeBox(.04,.04,HE,aluminium,0,sy*YE,zBase+HE/2);
-  makeBox(2*XE,.04,.04,aluminium,0,sy*YE,zBase+HE-.02);
-  makeBox(2*XE,.04,.04,aluminium,0,sy*YE,zBase+.08);
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(2*XE-.04,.006,HE-.2),guardMat);
-  panel.position.set(0,sy*YE,zBase+HE/2+.04);scene.add(panel);
- }
- for(const sx of [-1,1])makeBox(.04,2*YE,.04,aluminium,sx*XE,0,zBase+HE-.02);
- makeBox(.04,2*YE,.04,aluminium,-XE,0,zBase+.08);
- const sidePanel=new THREE.Mesh(new THREE.BoxGeometry(.006,2*YE-.04,HE-.2),guardMat);
- sidePanel.position.set(-XE,0,zBase+HE/2+.04);scene.add(sidePanel);
- for(const sy of [-1,1]){
-  makeBox(.03,.03,1.2,aluminium,XE+.03,sy*(YE-.05),.20);
-  makeBox(.005,.012,1.1,red,XE+.03,sy*(YE-.05)-sy*.016,.20);
- }
- makeBox(.9,.12,.02,lightSilver,0,0,1.20);
- makeCylinder(.04,.04,.03,darkMetal,XE,YE,1.265);
- [red,accent,cyan].forEach((m,i)=>makeCylinder(.045,.045,.043,m,XE,YE,1.30+i*.045));
- makeBox(.03,.03,.5,aluminium,XE+.06,-YE+.02,.50);
- makeBox(.025,.34,.24,darkMetal,XE+.08,-YE+.17,.70);
- makeBox(.002,.31,.21,cyan,XE+.094,-YE+.17,.70);
- const floorYellow=new THREE.MeshStandardMaterial({color:0xe4be48,roughness:.7});
- makeBox(2*XE+.35,.05,.002,floorYellow,0,YE+.15,-.749);
- makeBox(2*XE+.35,.05,.002,floorYellow,0,-YE-.15,-.749);
- makeBox(.05,2*YE+.35,.002,floorYellow,XE+.15,0,-.749);
- makeBox(.05,2*YE+.35,.002,floorYellow,-XE-.15,0,-.749);
-
+ // Open workcell: safety housing, glass panels, tall posts and overhead frame removed.
  // Conveyor: actual CoppeliaSim dimensions. Rollers are horizontal along X.
  const CX=.30,CL=1.10,BELT_TOP=.06;
  for(const sx of [-1,1]){

@@ -453,9 +453,12 @@ function addFallbackRobot(){
  makeToolChip();
 }
 function makeToolChip(){
- carryChip=chipGroup('QFP');
- carryChip.position.set(0,0,-.191);
- j4.add(carryChip); carryChip.visible=false;
+ qfpCarry=chipGroup('QFP');
+ qfpCarry.position.set(0,0,-.191);
+ j4.add(qfpCarry); qfpCarry.visible=false;
+ soicCarry=chipGroup('SOIC');
+ soicCarry.position.set(0,0,-.191);
+ j4.add(soicCarry); soicCarry.visible=false;
 }
 function buildCell(){
  // Workbench furniture around the robot base.
@@ -488,7 +491,6 @@ function buildCell(){
    const label=makeBox(.04,.001,.001,idx===0?accent:cyan,t[0],t[1]+.052,.013);
  });
  // Place six example components on the target PCB when the first board is completed.
- placedMeshes=[];
  pads.forEach((p,i)=>{
    const packageMesh=chipGroup(p[2]);
    packageMesh.position.set(p[0],p[1],.0158);

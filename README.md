@@ -4,26 +4,11 @@
 
 ### Automated IC Pick-and-Place for PCB Assembly
 
-### Interactive 3D website
+### Interactive 3D viewer
 
-The project website is provided in [index.html](https://github.com/aimannaff/PROJECT-AUTOMATION/blob/main/index.html). It includes the 3D SCARA viewer, robot-motion replay, playback controls, manual joint sliders, workcell layout, videos and project results.
+[**Click here to open the 3D SCARA robot animation viewer**](https://aimannaff.github.io/PROJECT-AUTOMATION/)
 
-**Quick links**
-- [Open the project repository](https://github.com/aimannaff/PROJECT-AUTOMATION)
-- [Open the website file (index.html)](https://github.com/aimannaff/PROJECT-AUTOMATION/blob/main/index.html)
-- [Open GitHub Pages settings directly](https://github.com/aimannaff/PROJECT-AUTOMATION/settings/pages)
-- [Open the published website](https://aimannaff.github.io/PROJECT-AUTOMATION/)
-
-**To publish the website**
-1. Click [GitHub Pages settings](https://github.com/aimannaff/PROJECT-AUTOMATION/settings/pages). Sign in to GitHub if asked.
-2. In **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Under **Branch**, select **main** and folder **/(root)**.
-4. Click **Save**.
-5. Wait for GitHub Pages to finish publishing, then open the [project website](https://aimannaff.github.io/PROJECT-AUTOMATION/).
-
-You need permission to change the repository settings. If the settings page says you do not have access, ask the repository owner to enable GitHub Pages.
-
-The 3D viewer uses robot meshes and recorded joint-motion data from this repository. It is a browser-based replay, not a live connection to CoppeliaSim or a physical robot.
+The viewer shows the Epson LS3-B401S robot, PCB workcell and recorded pick-and-place animation.
 
 This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them on a printed circuit board (PCB).
 

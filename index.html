@@ -123,6 +123,46 @@ footer strong{color:#cad7e5}
 .tagline{color:#7e90a4}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px;padding-top:48px}.hero-side{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}.viewer-shell{grid-template-columns:1fr}.viewport{height:480px}.control-card{display:grid;grid-template-columns:1fr 1fr;align-items:start}.control-title,.manual{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:repeat(3,1fr)}.step:nth-child(3):after{display:none}}
 @media(max-width:620px){.wrap{width:min(100% - 24px,1180px)}.navlinks{display:none}.hero{padding-top:36px}.viewport{height:370px}.control-card{display:flex}.grid2,.clips{grid-template-columns:1fr}.process{grid-template-columns:1fr 1fr}.step:nth-child(2):after,.step:nth-child(4):after{display:none}.imagepair{grid-template-columns:1fr}.imagepair img{height:auto;max-height:240px}.resources{grid-template-columns:1fr}.kpis{gap:8px}.metric{padding:14px}.metric strong{font-size:22px}footer{flex-direction:column}}
+
+/* Motion Studio / teach pendant controls */
+.teachPendant{grid-column:1/-1;border:1px solid #35536a;border-radius:13px;padding:12px;background:linear-gradient(145deg,#0b1b29,#101d2a 60%,#102633);box-shadow:inset 0 1px 0 #ffffff0b}
+.tpHead,.tpSection,.tpJointTop,.tpMemoryHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tpHead{margin-bottom:10px}.tpTitle{font-size:11px;letter-spacing:.13em;font-weight:900;color:#dceaf4}
+.tpMode{font-size:8px;letter-spacing:.1em;color:var(--lime);background:#1a2b22;border:1px solid #45634b;border-radius:99px;padding:5px 7px;white-space:nowrap}
+.tpMode.manual{color:var(--cyan);background:#102d38;border-color:#347687}
+.tpPresets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:11px}
+.tpPreset{background:#142838;color:#bdd0df;border:1px solid #35536a;border-radius:8px;padding:7px 3px;font-size:8px;font-weight:850}
+.tpPreset:hover,.memoryBtn:hover,.jogBtn:hover{border-color:var(--cyan);color:#fff}
+.tpPreset.home{color:var(--lime);border-color:#45634b}
+.tpSection{margin:10px 0 5px}.tpSection b,.tpMemoryHead b{font-size:8px;letter-spacing:.13em;color:#8fa9bc}
+.tpSection label{font-size:8px;color:#8fa9bc;display:flex;align-items:center;gap:5px}
+#jogStep{background:#0a1722;color:#dce8f1;border:1px solid #355065;border-radius:6px;padding:4px 5px;font-size:9px}
+.tpJoint{padding:8px 8px 7px;border:1px solid #263d50;border-radius:9px;background:#0a1722;margin-top:6px}
+.tpJointName{font-size:9px;color:#d7e3ee;font-weight:850}.tpJointName span{color:#6f8ba2;font-size:8px;font-weight:600;margin-left:4px}
+.tpReadout{font-size:11px;color:var(--cyan);font-weight:900;font-variant-numeric:tabular-nums}
+.tpSliderRow{display:grid;grid-template-columns:24px 1fr 24px;gap:7px;align-items:center;margin-top:4px}
+.tpSliderRow input{min-width:0;margin:0;height:14px}.jogBtn{height:23px;border:1px solid #354d62;background:#122536;color:#cbd9e5;border-radius:6px;font-size:13px;font-weight:850;line-height:1;padding:0}
+.tpRange{display:flex;justify-content:space-between;color:#6e859a;font-size:7px;margin-top:1px}
+.fkPanel{border:1px solid #2d5063;border-radius:10px;background:#0a1722;padding:9px;margin-top:10px}
+.fkHeader{display:flex;justify-content:space-between;gap:6px;color:#8fa9bc;font-size:8px;letter-spacing:.1em}.fkHeader b{color:#cce4ed}
+.fkGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.fkCell{background:#102231;border:1px solid #284457;border-radius:7px;padding:6px 4px;text-align:center}
+.fkCell small{display:block;color:#7794a9;font-size:8px}.fkCell strong{font-size:13px;color:#e4f4fa;font-variant-numeric:tabular-nums}.fkCell em{font-style:normal;color:#7e9caf;font-size:8px;margin-left:2px}
+.tpMemory{margin-top:10px}.tpMemoryHead{margin-bottom:6px}
+#savePose{background:#193343;color:var(--cyan);border:1px solid #356276;border-radius:7px;padding:5px 7px;font-size:8px;font-weight:850}
+.tpMemorySlots{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.memoryBtn{background:#0d1b28;color:#9fb2c3;border:1px solid #2c4356;border-radius:7px;padding:7px 2px;font-size:8px;font-weight:850}
+.memoryBtn.stored{color:var(--lime);border-color:#526f43;background:#172719}
+.tpActions{margin-top:8px}
+#returnReplay{width:100%;background:#192734;color:#d2e0eb;border:1px solid #3a4b5d;border-radius:8px;padding:8px;font-size:9px;font-weight:850}
+.tpFoot{font-size:8px;line-height:1.45;color:#71879a;margin:8px 0 0}
+.explodeLegend{position:absolute;right:15px;bottom:62px;z-index:4;display:flex;flex-direction:column;gap:5px;padding:11px 13px;min-width:170px;border:1px solid #3b5268;border-radius:12px;background:rgba(8,17,27,.92);backdrop-filter:blur(10px);box-shadow:0 10px 28px #0006;font-size:9px;color:#c9d7e4}
+.explodeLegend b{color:var(--cyan);font-size:8px;letter-spacing:.12em;margin-bottom:2px}
+.explodeLegend[hidden]{display:none!important}
+.viewtools button:disabled,.teachPendant button:disabled,.teachPendant input:disabled,.teachPendant select:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:900px){.teachPendant{grid-column:1/-1}}
+@media(max-width:620px){.fkGrid{grid-template-columns:repeat(2,1fr)}.tpTitle{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -160,10 +200,12 @@ footer strong{color:#cad7e5}
           <div class="viewer-top"><span class="live-dot"></span><span class="viewer-label">LS3-B401S · 3D workcell</span></div>
           <div class="viewer-hint">ORBIT · ZOOM · PAN</div>
           <div class="loadnote" id="loadnote"><div><strong>Loading robot model…</strong><br><span style="color:#7f93a8">Reading the robot link meshes from the project repository.</span></div></div>
+          <div class="explodeLegend" id="explodeLegend" hidden><b>EXPLODED ROBOT ASSEMBLY</b><span>01 · Base</span><span>02 · Arm 1</span><span>03 · Cable duct</span><span>04 · Arm 2</span><span>05 · Vertical shaft</span><span>06 · Suction tool</span></div>
           <div class="viewtools">
             <button class="toolbtn selected" data-view="iso">Isometric</button>
             <button class="toolbtn" data-view="top">Top</button>
             <button class="toolbtn" data-view="front">Front</button>
+            <button class="toolbtn" id="explodeBtn" disabled>Exploded view</button>
             <button class="toolbtn" id="trailBtn">Hide path</button>
           </div>
         </div>
@@ -200,14 +242,27 @@ footer strong{color:#cad7e5}
           <div style="font-size:14px;font-weight:800;margin-top:4px" id="operation">Preparing replay</div>
           <p class="smallnote" id="operationHint">Motion values are read from data/joint_log.csv.</p>
         </div>
-        <details class="manual">
-          <summary>Manual joint controls</summary>
-          <div class="sliderline"><div class="sliderhead"><span>J1 rotation</span><b id="m1Label">0°</b></div><input id="m1" type="range" min="-132" max="132" value="0" step="1"></div>
-          <div class="sliderline"><div class="sliderhead"><span>J2 rotation</span><b id="m2Label">0°</b></div><input id="m2" type="range" min="-141" max="141" value="0" step="1"></div>
-          <div class="sliderline"><div class="sliderhead"><span>J3 downstroke</span><b id="m3Label">0 mm</b></div><input id="m3" type="range" min="0" max="150" value="0" step="1"></div>
-          <div class="sliderline"><div class="sliderhead"><span>J4 tool rotation</span><b id="m4Label">0°</b></div><input id="m4" type="range" min="-360" max="360" value="0" step="1"></div>
-          <p class="smallnote">Moving a slider pauses the recorded replay and lets you inspect the robot joints manually.</p>
-        </details>
+        <div class="teachPendant" id="teachPendant">
+          <div class="tpHead"><div class="tpTitle">✣ MOTION STUDIO / TEACH PENDANT</div><span class="tpMode" id="controlMode">REPLAY LINKED</span></div>
+          <div class="tpPresets">
+            <button class="tpPreset home" data-preset="home">⌂ HOME</button>
+            <button class="tpPreset" data-preset="left">↙ REACH LEFT</button>
+            <button class="tpPreset" data-preset="right">↘ REACH RIGHT</button>
+          </div>
+          <div class="tpSection"><b>JOINT JOG / 4 AXES</b><label>STEP <select id="jogStep"><option value="0.1">FINE · 0.1</option><option value="1" selected>MED · 1</option><option value="5">COARSE · 5</option></select></label></div>
+          <div class="tpJoint"><div class="tpJointTop"><div class="tpJointName">J1 <span>BASE ROTATION</span></div><output class="tpReadout" id="v1">0.0°</output></div><div class="tpSliderRow"><button class="jogBtn" data-jog="q1:-1" aria-label="Jog J1 negative">−</button><input id="m1" type="range" min="-132" max="132" step="0.1" value="0"><button class="jogBtn" data-jog="q1:1" aria-label="Jog J1 positive">+</button></div><div class="tpRange"><span>−132°</span><span>+132°</span></div></div>
+          <div class="tpJoint"><div class="tpJointTop"><div class="tpJointName">J2 <span>ARM ROTATION</span></div><output class="tpReadout" id="v2">0.0°</output></div><div class="tpSliderRow"><button class="jogBtn" data-jog="q2:-1" aria-label="Jog J2 negative">−</button><input id="m2" type="range" min="-141" max="141" step="0.1" value="0"><button class="jogBtn" data-jog="q2:1" aria-label="Jog J2 positive">+</button></div><div class="tpRange"><span>−141°</span><span>+141°</span></div></div>
+          <div class="tpJoint"><div class="tpJointTop"><div class="tpJointName">J3 <span>VERTICAL STROKE</span></div><output class="tpReadout" id="v3">0.0 mm</output></div><div class="tpSliderRow"><button class="jogBtn" data-jog="d3:-1" aria-label="Jog J3 upward">−</button><input id="m3" type="range" min="0" max="150" step="0.1" value="0"><button class="jogBtn" data-jog="d3:1" aria-label="Jog J3 downward">+</button></div><div class="tpRange"><span>0 mm · UP</span><span>150 mm · DOWN</span></div></div>
+          <div class="tpJoint"><div class="tpJointTop"><div class="tpJointName">J4 <span>TOOL ROTATION</span></div><output class="tpReadout" id="v4">0.0°</output></div><div class="tpSliderRow"><button class="jogBtn" data-jog="q4:-1" aria-label="Jog J4 negative">−</button><input id="m4" type="range" min="-360" max="360" step="0.1" value="0"><button class="jogBtn" data-jog="q4:1" aria-label="Jog J4 positive">+</button></div><div class="tpRange"><span>−360°</span><span>+360°</span></div></div>
+          <div class="fkPanel"><div class="fkHeader"><b>LIVE TCP / FORWARD KINEMATICS</b><span>PROJECT DH MODEL</span></div><div class="fkGrid">
+            <div class="fkCell"><small>X</small><strong id="tcpX">400.0</strong><em>mm</em></div><div class="fkCell"><small>Y</small><strong id="tcpY">0.0</strong><em>mm</em></div><div class="fkCell"><small>Z</small><strong id="tcpZ">119.5</strong><em>mm</em></div><div class="fkCell"><small>φ</small><strong id="tcpPhi">0.0</strong><em>deg</em></div>
+          </div></div>
+          <div class="tpMemory"><div class="tpMemoryHead"><b>POSE MEMORY / 3 SLOTS</b><button id="savePose">＋ STORE CURRENT</button></div>
+            <div class="tpMemorySlots"><button class="memoryBtn" data-memory="0">M1 · EMPTY</button><button class="memoryBtn" data-memory="1">M2 · EMPTY</button><button class="memoryBtn" data-memory="2">M3 · EMPTY</button></div>
+          </div>
+          <div class="tpActions"><button id="returnReplay">↶ RETURN TO RECORDED REPLAY POSE</button></div>
+          <p class="tpFoot">Manual controls move the digital robot only. Preset poses are demonstrations; displayed joint limits are viewer controls, not verified Epson hardware limits.</p>
+        </div>
       </aside>
     </div>
   </section>
@@ -388,6 +443,11 @@ const cyan = new THREE.MeshStandardMaterial({color:0x5bd7ee,emissive:0x124b59,me
 const robot = new THREE.Group(); scene.add(robot);
 let j1,j2,j3,j4,qfpCarry,soicCarry,pathLine,logRows=[],boardGroup,boardChips=[],trayQFP=[],traySOIC=[],stateTransitions=[],motionSegments=[];
 let pathVisible=true, playing=false, playTime=5.72, playSpeed=1, lastFrame=0, dataReady=false;
+const robotParts={};
+let exploded=false,explodeMix=0,explodeTarget=0,explodeSavedTime=5.72,explodeSavedCamera=null,explodeSavedTarget=null;
+const explodeGuides=[];
+let manualActive=false;
+const poseMemory=[null,null,null];let poseWriteIndex=0;
 const durationLabel=document.getElementById('totalTime');
 const timeline=document.getElementById('timeline');
 const playBtn=document.getElementById('playBtn');
@@ -555,25 +615,80 @@ function buildCell(){
 }
 
 function makeTool(){
- makeCylinder(.010,.014,.016,darkMetal,0,0,-.1635,j4);
- makeCylinder(.004,.004,.020,cyan,0,0,-.1575,j4);
- makeCylinder(.008,.008,.006,lightSilver,0,0,-.1745,j4);
- const suction = new THREE.Mesh(new THREE.ConeGeometry(.0065,.006,24),new THREE.MeshStandardMaterial({color:0x171c22,roughness:.8}));
- suction.position.set(0,0,-.179); suction.rotation.x=Math.PI; j4.add(suction);
- qfpCarry=chipGroup('QFP'); qfpCarry.position.set(0,0,-.190); j4.add(qfpCarry); qfpCarry.visible=false;
- soicCarry=chipGroup('SOIC'); soicCarry.position.set(0,0,-.190); j4.add(soicCarry); soicCarry.visible=false;
+ const toolAssembly=new THREE.Group();j4.add(toolAssembly);robotParts.tool=toolAssembly;
+ makeCylinder(.010,.014,.016,darkMetal,0,0,-.1635,toolAssembly);
+ makeCylinder(.004,.004,.020,cyan,0,0,-.1575,toolAssembly);
+ makeCylinder(.008,.008,.006,lightSilver,0,0,-.1745,toolAssembly);
+ const suction=new THREE.Mesh(new THREE.ConeGeometry(.0065,.006,24),new THREE.MeshStandardMaterial({color:0x171c22,roughness:.8}));
+ suction.position.set(0,0,-.179);suction.rotation.x=Math.PI;toolAssembly.add(suction);
+ qfpCarry=chipGroup('QFP');qfpCarry.position.set(0,0,-.190);toolAssembly.add(qfpCarry);qfpCarry.visible=false;
+ soicCarry=chipGroup('SOIC');soicCarry.position.set(0,0,-.190);toolAssembly.add(soicCarry);soicCarry.visible=false;
 }
 async function buildRobot(){
- const base=await fetchMesh('base.txt',silver,[0,0,0],robot);
- j1=new THREE.Group(); j1.position.set(0,0,.16); robot.add(j1);
- await fetchMesh('arm1.txt',silver,[0,0,-.16],j1);
- await fetchMesh('duct.txt',darkMetal,[0,0,-.16],j1);
- j2=new THREE.Group(); j2.position.set(.225,0,.07); j1.add(j2);
- await fetchMesh('arm2.txt',silver,[-.225,0,-.23],j2);
- j3=new THREE.Group(); j3.position.set(.175,0,.07); j2.add(j3);
- j4=new THREE.Group(); j3.add(j4);
- await fetchMesh('shaft.txt',lightSilver,[-.4,0,-.30],j4);
+ robotParts.base=await fetchMesh('base.txt',silver,[0,0,0],robot);
+ j1=new THREE.Group();j1.position.set(0,0,.16);robot.add(j1);
+ robotParts.arm1=await fetchMesh('arm1.txt',silver,[0,0,-.16],j1);
+ robotParts.duct=await fetchMesh('duct.txt',darkMetal,[0,0,-.16],j1);
+ j2=new THREE.Group();j2.position.set(.225,0,.07);j1.add(j2);
+ robotParts.arm2=await fetchMesh('arm2.txt',silver,[-.225,0,-.23],j2);
+ j3=new THREE.Group();j3.position.set(.175,0,.07);j2.add(j3);
+ j4=new THREE.Group();j3.add(j4);
+ robotParts.shaft=await fetchMesh('shaft.txt',lightSilver,[-.4,0,-.30],j4);
  makeTool();
+}
+function setupExplodedView(){
+ if(!robotParts.base||!robotParts.arm1||!robotParts.duct||!robotParts.arm2||!robotParts.shaft||!robotParts.tool)return;
+ const specs=[
+  {key:'arm1',parent:j1,from:[0,0,-.16],to:[0,0,-.045]},
+  {key:'duct',parent:j1,from:[0,0,-.16],to:[-.105,-.135,-.16]},
+  {key:'arm2',parent:j2,from:[-.225,0,-.23],to:[-.225,.145,-.12]},
+  {key:'shaft',parent:j4,from:[-.4,0,-.30],to:[-.4,-.145,-.12]},
+  {key:'tool',parent:j4,from:[0,0,0],to:[0,.13,-.075]}
+ ];
+ robotParts.rest={};robotParts.expanded={};
+ specs.forEach(spec=>{
+  robotParts.rest[spec.key]=new THREE.Vector3(...spec.from);
+  robotParts.expanded[spec.key]=new THREE.Vector3(...spec.to);
+  const geometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...spec.from),new THREE.Vector3(...spec.to)]);
+  const guide=new THREE.Line(geometry,new THREE.LineDashedMaterial({color:0x70cfe0,dashSize:.009,gapSize:.006,transparent:true,opacity:.72}));
+  guide.computeLineDistances();guide.visible=false;spec.parent.add(guide);explodeGuides.push(guide);
+ });
+ document.getElementById('explodeBtn').disabled=false;
+}
+function updateExplodedView(dt){
+ if(!robotParts.rest)return;
+ const amount=1-Math.exp(-8*Math.max(0,dt));
+ explodeMix+=(explodeTarget-explodeMix)*amount;
+ if(Math.abs(explodeTarget-explodeMix)<.001)explodeMix=explodeTarget;
+ Object.keys(robotParts.rest).forEach(key=>{
+  const part=key==='tool'?robotParts.tool:robotParts[key];
+  if(part)part.position.copy(robotParts.rest[key]).lerp(robotParts.expanded[key],explodeMix);
+ });
+ const visible=explodeMix>.03||explodeTarget>.03;
+ explodeGuides.forEach(line=>line.visible=visible);
+}
+function toggleExplodedView(){
+ if(!robotParts.rest)return;
+ const button=document.getElementById('explodeBtn');
+ exploded=!exploded;
+ if(exploded){
+  explodeSavedTime=playTime;playing=false;playBtn.textContent='▶ Play replay';manualActive=false;
+  document.querySelectorAll('#teachPendant input,#teachPendant button,#teachPendant select').forEach(el=>el.disabled=true);
+  qfpCarry.visible=false;soicCarry.visible=false;
+  applyJoints({q1:0,q2:0,d3:0,q4:0,state:'Exploded assembly view'});
+  document.getElementById('operationHint').textContent='Robot links are separated to show the base, arms, cable duct, vertical shaft and suction tool.';
+  explodeSavedCamera=camera.position.clone();explodeSavedTarget=controls.target.clone();
+  camera.position.set(1.22,-1.65,1.08);controls.target.set(.13,0,.22);camera.lookAt(controls.target);controls.update();
+  explodeTarget=1;button.textContent='Close exploded view';button.classList.add('selected');
+  button.setAttribute('aria-pressed','true');document.getElementById('explodeLegend').hidden=false;
+ }else{
+  explodeTarget=0;
+  document.querySelectorAll('#teachPendant input,#teachPendant button,#teachPendant select').forEach(el=>el.disabled=false);
+  button.textContent='Exploded view';button.classList.remove('selected');button.setAttribute('aria-pressed','false');
+  document.getElementById('explodeLegend').hidden=true;
+  if(explodeSavedCamera){camera.position.copy(explodeSavedCamera);controls.target.copy(explodeSavedTarget);camera.lookAt(controls.target);controls.update();}
+  renderAt(explodeSavedTime);
+ }
 }
 function fitRenderer(){
  const rect=canvas.getBoundingClientRect();
@@ -596,6 +711,7 @@ document.getElementById('trailBtn').addEventListener('click',()=>{
  pathVisible=!pathVisible; if(pathLine) pathLine.visible=pathVisible;
  document.getElementById('trailBtn').textContent=pathVisible?'Hide path':'Show path';
 });
+document.getElementById('explodeBtn').addEventListener('click',toggleExplodedView);
 function parseCsv(text){
  const lines=text.trim().split(/\r?\n/);
  return lines.slice(1).filter(Boolean).map(line=>{
@@ -665,40 +781,96 @@ function updateJointUI(q){
  const s=(q.state||'').toLowerCase();
  badge.textContent=(q.state||'IDLE').toUpperCase();
  badge.className='state'+(s.includes('inspection')?' warn':'');
+ updatePendant(q);
 }
 function applyJoints(q){
  if(!j1)return;
- j1.rotation.z=q.q1;
- j2.rotation.z=q.q2;
- j3.position.z=.07-q.d3;
- j4.rotation.z=q.q4;
+ j1.rotation.z=q.q1;j2.rotation.z=q.q2;j3.position.z=.07-q.d3;j4.rotation.z=q.q4;
  updateJointUI(q);
 }
-function setManual(values){
- playing=false;playBtn.textContent='▶ Play replay';
- const q={q1:values[0]*Math.PI/180,q2:values[1]*Math.PI/180,d3:values[2]/1000,q4:values[3]*Math.PI/180,state:'Manual joint control'};
- applyJoints(q);
- document.getElementById('operationHint').textContent='Manual position. Press Reset or Play replay to return to recorded motion.';
+function poseFromRobot(){return {q1:j1.rotation.z,q2:j2.rotation.z,d3:.07-j3.position.z,q4:j4.rotation.z};}
+function poseValues(q){return [q.q1*180/Math.PI,q.q2*180/Math.PI,q.d3*1000,q.q4*180/Math.PI];}
+function valuesToPose(values){return {q1:values[0]*Math.PI/180,q2:values[1]*Math.PI/180,d3:values[2]/1000,q4:values[3]*Math.PI/180,state:'Manual joint control'};}
+function updateFK(q){
+ const a1=225,a2=175,t1=q.q1,t2=q.q2;
+ const x=a1*Math.cos(t1)+a2*Math.cos(t1+t2);
+ const y=a1*Math.sin(t1)+a2*Math.sin(t1+t2);
+ const z=144.5-q.d3*1000-25;
+ const phi=(q.q1+q.q2+q.q4)*180/Math.PI;
+ document.getElementById('tcpX').textContent=x.toFixed(1);
+ document.getElementById('tcpY').textContent=y.toFixed(1);
+ document.getElementById('tcpZ').textContent=z.toFixed(1);
+ document.getElementById('tcpPhi').textContent=phi.toFixed(1);
 }
-const manualIds=['m1','m2','m3','m4'];
-manualIds.forEach((id,i)=>document.getElementById(id).addEventListener('input',()=>{
- const vals=manualIds.map(x=>Number(document.getElementById(x).value));
- document.getElementById('m1Label').textContent=vals[0]+'°';
- document.getElementById('m2Label').textContent=vals[1]+'°';
- document.getElementById('m3Label').textContent=vals[2]+' mm';
- document.getElementById('m4Label').textContent=vals[3]+'°';
- setManual(vals);
+function updatePendant(q){
+ const values=poseValues(q),units=['°','°',' mm','°'];
+ ['m1','m2','m3','m4'].forEach((id,i)=>{
+  const el=document.getElementById(id);if(el)el.value=String(values[i]);
+  const out=document.getElementById('v'+(i+1));if(out)out.textContent=values[i].toFixed(1)+units[i];
+ });
+ updateFK(q);
+ const mode=document.getElementById('controlMode');
+ if(mode){mode.textContent=exploded?'EXPLODED VIEW':(manualActive?'MANUAL JOG':'REPLAY LINKED');mode.classList.toggle('manual',manualActive&&!exploded);}
+}
+const jointInputs=['m1','m2','m3','m4'];
+function startManualAt(index,newValue){
+ if(!dataReady||exploded)return;
+ const current=poseValues(poseFromRobot());
+ if(!manualActive){
+  jointInputs.forEach((id,i)=>{if(i!==index)document.getElementById(id).value=String(current[i]);});
+ }
+ const input=document.getElementById(jointInputs[index]);
+ const value=Math.max(Number(input.min),Math.min(Number(input.max),Number(newValue)));
+ input.value=String(value);
+ const values=jointInputs.map(id=>Number(document.getElementById(id).value));
+ manualActive=true;playing=false;playBtn.textContent='▶ Play replay';
+ qfpCarry.visible=false;soicCarry.visible=false;
+ applyJoints(valuesToPose(values));
+ document.getElementById('operationHint').textContent='Teach pendant active · manual joint position. Replay is paused.';
+}
+jointInputs.forEach((id,i)=>document.getElementById(id).addEventListener('input',e=>startManualAt(i,e.target.value)));
+document.querySelectorAll('[data-jog]').forEach(button=>button.addEventListener('click',()=>{
+ const parts=button.dataset.jog.split(':');
+ const index={q1:0,q2:1,d3:2,q4:3}[parts[0]];
+ if(index===undefined||!dataReady||exploded)return;
+ const input=document.getElementById(jointInputs[index]);
+ const step=Number(document.getElementById('jogStep').value)*Number(parts[1]);
+ startManualAt(index,Number(input.value)+step);
 }));
-function syncSlider(q){
- document.getElementById('m1').value=String(Math.round(q.q1*180/Math.PI));
- document.getElementById('m2').value=String(Math.round(q.q2*180/Math.PI));
- document.getElementById('m3').value=String(Math.round(q.d3*1000));
- document.getElementById('m4').value=String(Math.round(q.q4*180/Math.PI));
- document.getElementById('m1Label').textContent=document.getElementById('m1').value+'°';
- document.getElementById('m2Label').textContent=document.getElementById('m2').value+'°';
- document.getElementById('m3Label').textContent=document.getElementById('m3').value+' mm';
- document.getElementById('m4Label').textContent=document.getElementById('m4').value+'°';
-}
+const presetPoses={home:[0,0,0,0],left:[-45,90,0,-45],right:[45,90,0,-135]};
+document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+ if(!dataReady||exploded)return;
+ const values=presetPoses[button.dataset.preset];if(!values)return;
+ playing=false;playBtn.textContent='▶ Play replay';manualActive=true;
+ qfpCarry.visible=false;soicCarry.visible=false;
+ applyJoints(valuesToPose(values));
+ document.getElementById('operationHint').textContent='Preset pose loaded · fine-tune the position with the sliders or jog buttons.';
+}));
+function poseLabel(q){const v=poseValues(q);return 'J1 '+v[0].toFixed(1)+'°, J2 '+v[1].toFixed(1)+'°, J3 '+v[2].toFixed(1)+' mm, J4 '+v[3].toFixed(1)+'°';}
+document.getElementById('savePose').addEventListener('click',()=>{
+ if(!dataReady||exploded)return;
+ const index=poseWriteIndex;poseWriteIndex=(poseWriteIndex+1)%poseMemory.length;
+ poseMemory[index]={...poseFromRobot()};
+ const v=poseValues(poseMemory[index]),button=document.querySelector('[data-memory="'+index+'"]');
+ button.textContent='M'+(index+1)+' · '+v[0].toFixed(0)+'/'+v[1].toFixed(0);
+ button.classList.add('stored');button.title=poseLabel(poseMemory[index]);
+ document.getElementById('operationHint').textContent='Current pose stored in memory slot '+(index+1)+'. Memory is kept until this page is reloaded.';
+});
+document.querySelectorAll('[data-memory]').forEach(button=>button.addEventListener('click',()=>{
+ if(!dataReady||exploded)return;
+ const index=Number(button.dataset.memory),pose=poseMemory[index];
+ if(!pose){document.getElementById('operationHint').textContent='Memory slot '+(index+1)+' is empty. Move the robot and press STORE CURRENT first.';return;}
+ playing=false;playBtn.textContent='▶ Play replay';manualActive=true;qfpCarry.visible=false;soicCarry.visible=false;
+ applyJoints({...pose,state:'Memory pose '+(index+1)});
+ document.getElementById('operationHint').textContent='Memory pose '+(index+1)+' recalled · '+poseLabel(pose)+'.';
+}));
+document.getElementById('returnReplay').addEventListener('click',()=>{
+ if(!dataReady||exploded)return;
+ playing=false;playBtn.textContent='▶ Play replay';renderAt(playTime);
+ document.getElementById('operationHint').textContent='Manual mode closed · robot is synchronised with the recorded timeline.';
+});
+function syncSlider(q){updatePendant(q);}
+
 function updateWorkpiece(q,t){
  if(!boardGroup)return;
  let activeTransition=null,cycle=-1,lastLoad=null;
@@ -739,7 +911,8 @@ function updateWorkpiece(q,t){
  soicCarry.visible=activeCarry==='SOIC';
 }
 function renderAt(t){
- if(!dataReady)return;
+ if(!dataReady||exploded)return;
+ manualActive=false;
  const q=sampleAt(t);
  applyJoints(q);syncSlider(q);updateWorkpiece(q,t);
  timeline.value=String(t);
@@ -747,14 +920,16 @@ function renderAt(t){
  document.getElementById('operationHint').textContent='Recorded motion · '+(q.state||'Idle')+' · CSV time '+formatTime(t);
 }
 playBtn.addEventListener('click',()=>{
- if(!dataReady)return;
+ if(!dataReady||exploded)return;
  if(playTime>=logRows[logRows.length-1].t)playTime=0;
  playing=!playing;playBtn.textContent=playing?'Ⅱ Pause':'▶ Play replay';
 });
 document.getElementById('resetBtn').addEventListener('click',()=>{
+ if(exploded)return;
  playing=false;playTime=0;playBtn.textContent='▶ Play replay';renderAt(0);
 });
 timeline.addEventListener('input',()=>{
+ if(exploded)return;
  playing=false;playBtn.textContent='▶ Play replay';playTime=Number(timeline.value);renderAt(playTime);
 });
 speedBtns.forEach(b=>b.addEventListener('click',()=>{
@@ -764,7 +939,8 @@ speedBtns.forEach(b=>b.addEventListener('click',()=>{
 function animate(now){
  requestAnimationFrame(animate);
  const dt=lastFrame?Math.min((now-lastFrame)/1000,.06):0;lastFrame=now;
- if(playing&&dataReady){
+ updateExplodedView(dt);
+ if(playing&&dataReady&&!exploded){
    playTime+=dt*playSpeed;
    const max=logRows[logRows.length-1].t;
    if(playTime>=max){playTime=max;playing=false;playBtn.textContent='▶ Replay again';}
@@ -779,10 +955,11 @@ fitRenderer();
 (async function init(){
  try{
    buildCell();
-   try{await buildRobot();}
+   try{await buildRobot();setupExplodedView();}
    catch(meshError){
      console.warn('Robot mesh loading problem; using simple SCARA model.',meshError);
-     robot.clear();addFallbackRobot();
+     robot.clear();Object.keys(robotParts).forEach(key=>delete robotParts[key]);addFallbackRobot();
+     document.getElementById('explodeBtn').disabled=true;
      loadnote.innerHTML='<div><strong>Showing simplified SCARA model</strong><br><span style="color:#7f93a8">The original link meshes could not be loaded in this browser.</span></div>';
    }
    await loadMotion();

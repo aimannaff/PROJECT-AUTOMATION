@@ -356,16 +356,16 @@ renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0c1520);
-scene.fog = new THREE.Fog(0x0c1520,1.8,4.8);
+scene.fog = new THREE.Fog(0x0c1520,2.8,6.5);
 const camera = new THREE.PerspectiveCamera(42,1,0.01,20);
 camera.up.set(0,0,1);
-camera.position.set(0.92,-1.08,0.78);
+camera.position.set(1.25,-1.55,1.02);
 const controls = new OrbitControls(camera,renderer.domElement);
-controls.target.set(0.18,0,0.20);
+controls.target.set(0.16,0,0.28);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
-controls.minDistance = 0.35;
-controls.maxDistance = 2.8;
+controls.minDistance = 0.45;
+controls.maxDistance = 4.5;
 controls.maxPolarAngle = Math.PI*0.49;
 
 scene.add(new THREE.HemisphereLight(0xd8edff,0x283747,2.0));
@@ -373,10 +373,10 @@ const key = new THREE.DirectionalLight(0xffffff,3.0); key.position.set(0.5,-0.7,
 const rim = new THREE.DirectionalLight(0x4bc9ef,1.8); rim.position.set(-1,0.8,0.7); scene.add(rim);
 const fill = new THREE.PointLight(0xffbd88,0.9,3); fill.position.set(0.4,0.5,0.6); scene.add(fill);
 
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.2),new THREE.MeshStandardMaterial({color:0x111e2b,roughness:0.9,metalness:0.1}));
-floor.position.set(0.20,0,0); floor.position.z=-0.025; scene.add(floor);
-const grid = new THREE.GridHelper(1.2,30,0x385168,0x1d2c3b);
-grid.rotation.x=Math.PI/2; grid.position.set(0.2,0,-0.022); scene.add(grid);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.2),new THREE.MeshStandardMaterial({color:0x111e2b,roughness:0.9,metalness:0.1}));
+floor.position.set(0,0,-0.76); scene.add(floor);
+const grid = new THREE.GridHelper(2.2,44,0x385168,0x1d2c3b);
+grid.rotation.x=Math.PI/2; grid.position.set(0,0,-0.755); scene.add(grid);
 const axes = new THREE.AxesHelper(0.16); axes.position.set(0,0,0.005); scene.add(axes);
 
 const silver = new THREE.MeshStandardMaterial({color:0xdde6ed,metalness:0.42,roughness:0.31});
@@ -385,8 +385,8 @@ const darkMetal = new THREE.MeshStandardMaterial({color:0x273746,metalness:0.55,
 const accent = new THREE.MeshStandardMaterial({color:0xe45f54,metalness:0.32,roughness:0.38});
 const cyan = new THREE.MeshStandardMaterial({color:0x5bd7ee,emissive:0x124b59,metalness:0.2,roughness:0.35});
 const robot = new THREE.Group(); scene.add(robot);
-let j1,j2,j3,j4,qfpCarry,soicCarry,pathLine,logRows=[],boardGroup,boardChips=[],stateTransitions=[],motionSegments=[];
-let pathVisible=true, playing=false, playTime=0, playSpeed=1, lastFrame=0, dataReady=false;
+let j1,j2,j3,j4,qfpCarry,soicCarry,pathLine,logRows=[],boardGroup,boardChips=[],trayQFP=[],traySOIC=[],stateTransitions=[],motionSegments=[];
+let pathVisible=true, playing=false, playTime=5.72, playSpeed=1, lastFrame=0, dataReady=false;
 const durationLabel=document.getElementById('totalTime');
 const timeline=document.getElementById('timeline');
 const playBtn=document.getElementById('playBtn');
@@ -398,23 +398,18 @@ function makeBox(w,h,d,mat,x,y,z,parent=scene){
 function makeCylinder(rt,rb,height,mat,x,y,z,parent=scene){
  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,height,32),mat); mesh.rotation.x=Math.PI/2; mesh.position.set(x,y,z); parent.add(mesh); return mesh;
 }
-function chipGroup(kind,mat=true){
- const g=new THREE.Group();
- const isQ=kind==='QFP', w=isQ?0.012:0.009, h=isQ?0.012:0.004;
- const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.002),new THREE.MeshStandardMaterial({color:0x252b32,metalness:0.18,roughness:0.6}));
- body.position.z=0.001; g.add(body);
- const pinMat=new THREE.MeshStandardMaterial({color:0xb9c3cc,metalness:0.8,roughness:0.24});
- const n=isQ?8:4;
- for(let i=0;i<n;i++){
-   const q=(i-(n-1)/2)*(isQ?0.00165:0.0017);
-   if(isQ){
-     for(const side of [-1,1]){
-       const p=makeBox(0.00065,0.00075,0.0007,pinMat,side*(w/2+0.00015),q,0.0004,g);
-       const p2=makeBox(0.00075,0.00065,0.0007,pinMat,q,side*(h/2+0.00015),0.0004,g);
-     }
-   } else {
-     for(const side of [-1,1]) makeBox(0.0011,0.00065,0.0007,pinMat,q,side*(h/2+0.00012),0.0004,g);
-   }
+function chipGroup(kind){
+ const g=new THREE.Group(),isQ=kind==='QFP',w=isQ?.012:.009,h=isQ?.012:.0039;
+ makeBox(w,h,.0016,new THREE.MeshStandardMaterial({color:0x20252b,metalness:.15,roughness:.62}),0,0,0,g);
+ if(isQ){
+  for(const s of [-1,1]){
+   makeBox(.0105,.0014,.0004,lightSilver,0,s*.0068,-.0006,g);
+   makeBox(.0014,.0105,.0004,lightSilver,s*.0068,0,-.0006,g);
+  }
+  makeCylinder(.0016,.0016,.0002,lightSilver,-.0042,.0042,.0009,g);
+ }else{
+  for(const s of [-1,1])makeBox(.0085,.0012,.0004,lightSilver,0,s*.00255,-.0006,g);
+  makeCylinder(.0012,.0012,.0002,lightSilver,-.0035,.001,.0009,g);
  }
  return g;
 }
@@ -461,63 +456,132 @@ function makeToolChip(){
  j4.add(soicCarry); soicCarry.visible=false;
 }
 function buildCell(){
- // Workbench and low-profile conveyor, following the CoppeliaSim scene layout.
- const table=new THREE.Mesh(new THREE.BoxGeometry(.96,1.25,.018),new THREE.MeshStandardMaterial({color:0x293847,metalness:.42,roughness:.55}));
- table.position.set(.18,0,-.012); scene.add(table);
+ const aluminium=new THREE.MeshStandardMaterial({color:0xbcc1c7,metalness:.48,roughness:.42});
+ const frameDark=new THREE.MeshStandardMaterial({color:0x343a42,metalness:.5,roughness:.5});
+ const esdMat=new THREE.MeshStandardMaterial({color:0x263541,metalness:.08,roughness:.82});
+ const guardMat=new THREE.MeshStandardMaterial({color:0xaec9d7,transparent:true,opacity:.16,roughness:.3,metalness:.1,side:THREE.DoubleSide});
+ const pcbGreen=new THREE.MeshStandardMaterial({color:0x17632d,metalness:.08,roughness:.68});
+ const goldMat=new THREE.MeshStandardMaterial({color:0xd9ad50,metalness:.72,roughness:.3});
 
- // Conveyor runs along Y. The former tall white cylinders were incorrectly
- // oriented rollers; replace them with side frames and a flat dark belt.
- const beltX=.30;
- const railMat=new THREE.MeshStandardMaterial({color:0x3b4c5d,metalness:.48,roughness:.48});
- const beltMat=new THREE.MeshStandardMaterial({color:0x182431,metalness:.22,roughness:.86});
- const beltMarkMat=new THREE.MeshStandardMaterial({color:0x526171,metalness:.28,roughness:.74});
- for(const side of [-1,1]){
-   makeBox(.03,1.10,.05,darkMetal,beltX+side*.065,0,.025);
-   makeBox(.006,1.08,.012,railMat,beltX+side*.049,0,.056);
+ // Table, ESD mat, legs, lower shelf, controller, pump and emergency stop.
+ makeBox(1.2,.9,.04,aluminium,0,0,-.02);
+ makeBox(.92,.80,.002,esdMat,-.04,0,.001);
+ for(const sx of [-1,1])for(const sy of [-1,1]){
+  makeBox(.06,.06,.71,frameDark,sx*.55,sy*.40,-.395);
+  makeBox(.08,.08,.01,darkMetal,sx*.55,sy*.40,-.745);
  }
- makeBox(.10,1.08,.006,beltMat,beltX,0,.057);
- for(let i=0;i<12;i++){
-   const y=-.53+i*(1.06/11);
-   makeBox(.085,.006,.0006,beltMarkMat,beltX,y,.0603);
+ makeBox(1.12,.84,.02,darkMetal,0,0,-.59);
+ makeBox(.42,.35,.15,aluminium,0,.18,-.505);
+ makeBox(.004,.33,.13,accent,.212,.18,-.505);
+ makeCylinder(.012,.012,.004,cyan,.215,.30,-.46);
+ makeBox(.36,.30,.20,lightSilver,.50,.10,-.48);
+ makeBox(.06,.06,.05,accent,.81,-.36,.025);
+ makeCylinder(.04,.04,.02,red,.81,-.36,.06);
+
+ // Safety enclosure: posts, beams, transparent panels, light curtain and HMI.
+ const XE=.78,YE=.70,HE=2,zBase=-.75;
+ for(const sx of [-1,1])for(const sy of [-1,1])makeBox(.04,.04,HE,aluminium,sx*XE,sy*YE,zBase+HE/2);
+ for(const sy of [-1,1]){
+  makeBox(.04,.04,HE,aluminium,0,sy*YE,zBase+HE/2);
+  makeBox(2*XE,.04,.04,aluminium,0,sy*YE,zBase+HE-.02);
+  makeBox(2*XE,.04,.04,aluminium,0,sy*YE,zBase+.08);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(2*XE-.04,.006,HE-.2),guardMat);
+  panel.position.set(0,sy*YE,zBase+HE/2+.04);scene.add(panel);
  }
- const endRollerGeo=new THREE.CylinderGeometry(.026,.026,.105,32);
- endRollerGeo.rotateZ(Math.PI/2);
- for(const y of [-.525,.525]){
-   const roller=new THREE.Mesh(endRollerGeo,darkMetal);
-   roller.position.set(beltX,y,.027); scene.add(roller);
+ for(const sx of [-1,1])makeBox(.04,2*YE,.04,aluminium,sx*XE,0,zBase+HE-.02);
+ makeBox(.04,2*YE,.04,aluminium,-XE,0,zBase+.08);
+ const sidePanel=new THREE.Mesh(new THREE.BoxGeometry(.006,2*YE-.04,HE-.2),guardMat);
+ sidePanel.position.set(-XE,0,zBase+HE/2+.04);scene.add(sidePanel);
+ for(const sy of [-1,1]){
+  makeBox(.03,.03,1.2,aluminium,XE+.03,sy*(YE-.05),.20);
+  makeBox(.005,.012,1.1,red,XE+.03,sy*(YE-.05)-sy*.016,.20);
  }
- boardGroup=new THREE.Group(); boardGroup.position.set(.30,-.50,.0494); scene.add(boardGroup);
- const board=boardGroup;
- makeBox(.15,.09,.028,new THREE.MeshStandardMaterial({color:0x17694f,metalness:.12,roughness:.7}),0,0,0,board);
- makeBox(.142,.082,.001, new THREE.MeshStandardMaterial({color:0x247d5e,metalness:.08,roughness:.8}),0,0,.0145,board);
- // PCB pad markers.
- const padMat=new THREE.MeshStandardMaterial({color:0xd4a64e,metalness:.7,roughness:.3});
- const pads=[[-.022,.022,'QFP'],[-.022,-.022,'QFP'],[.022,.033,'SOIC'],[.022,.011,'SOIC'],[.022,-.011,'SOIC'],[.022,-.033,'SOIC']];
- pads.forEach((p,i)=>{
-   const w=p[2]==='QFP'?.014:.011, h=p[2]==='QFP'?.014:.007;
-   makeBox(w,h,.001,padMat,p[0],p[1],.0155,board);
+ makeBox(.9,.12,.02,lightSilver,0,0,1.20);
+ makeCylinder(.04,.04,.03,darkMetal,XE,YE,1.265);
+ [red,accent,cyan].forEach((m,i)=>makeCylinder(.045,.045,.043,m,XE,YE,1.30+i*.045));
+ makeBox(.03,.03,.5,aluminium,XE+.06,-YE+.02,.50);
+ makeBox(.025,.34,.24,darkMetal,XE+.08,-YE+.17,.70);
+ makeBox(.002,.31,.21,cyan,XE+.094,-YE+.17,.70);
+ const floorYellow=new THREE.MeshStandardMaterial({color:0xe4be48,roughness:.7});
+ makeBox(2*XE+.35,.05,.002,floorYellow,0,YE+.15,-.749);
+ makeBox(2*XE+.35,.05,.002,floorYellow,0,-YE-.15,-.749);
+ makeBox(.05,2*YE+.35,.002,floorYellow,XE+.15,0,-.749);
+ makeBox(.05,2*YE+.35,.002,floorYellow,-XE-.15,0,-.749);
+
+ // Conveyor: actual CoppeliaSim dimensions. Rollers are horizontal along X.
+ const CX=.30,CL=1.10,BELT_TOP=.06;
+ for(const sx of [-1,1]){
+  makeBox(.03,CL,.05,aluminium,CX+sx*.065,0,.025);
+  makeBox(.006,CL-.02,.012,lightSilver,CX+sx*.049,0,BELT_TOP+.006);
+  for(const sy of [-1,1])makeBox(.03,.03,.75,aluminium,CX+sx*.065,sy*.53,-.375);
+ }
+ makeBox(.10,CL-.02,.006,darkMetal,CX,0,BELT_TOP-.003);
+ for(const sy of [-1,1]){
+  const roller=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.10,32),lightSilver);
+  roller.rotation.z=Math.PI/2;roller.position.set(CX,sy*(CL/2-.01),BELT_TOP-.015);scene.add(roller);
+ }
+ for(let i=0;i<12;i++)makeBox(.085,.006,.0006,lightSilver,CX,-.53+i*(1.06/12),BELT_TOP+.0003);
+ makeBox(.06,.004,.012,accent,CX,.054,BELT_TOP-.008);
+ makeBox(.012,.02,.02,darkMetal,CX+.062,.02,BELT_TOP+.022);
+ makeCylinder(.006,.006,.004,red,CX+.055,.02,BELT_TOP+.022);
+
+ // Input / output magazines and five bare PCBs waiting in the input magazine.
+ for(const my of [-.50,.50]){
+  for(const sx of [-1,1])makeBox(.004,.12,.20,aluminium,CX+sx*.057,my,BELT_TOP+.10);
+  makeBox(.118,.004,.20,aluminium,CX,my+(my>0?.06:-.06),BELT_TOP+.10);
+  makeBox(.12,.12,.006,aluminium,CX,my,BELT_TOP+.203);
+ }
+ for(let k=1;k<=5;k++)makeBox(.09,.10,.0016,pcbGreen,CX,-.50,BELT_TOP+.03+k*.014);
+
+ // Overhead AOI camera support, camera body and ring light.
+ const PX=.48,CZ=.64;
+ makeBox(.04,.04,CZ,aluminium,PX,0,CZ/2);
+ makeBox(PX-CX+.04,.04,.04,aluminium,(PX+CX)/2,0,CZ);
+ makeBox(.05,.05,.07,darkMetal,CX,0,CZ-.05);
+ makeCylinder(.08,.08,.01,lightSilver,CX,0,CZ-.09);
+ makeCylinder(.006,.006,.004,cyan,CX,0,CZ-.10);
+
+ // QFP and SOIC JEDEC feeder trays and their IC components.
+ function addTray(cx,cy,size,offs,kind,yaw,target){
+  makeBox(size+.02,size+.02,.006,aluminium,cx,cy,.003);
+  makeBox(size,size,.012,darkMetal,cx,cy,.012);
+  for(const ox of offs)for(const oy of offs){
+   const pw=kind==='QFP'?[.016,.016]:(yaw!==0?[.008,.012]:[.012,.008]);
+   makeBox(pw[0],pw[1],.0004,lightSilver,cx+ox,cy+oy,.0182);
+   const chip=chipGroup(kind);chip.position.set(cx+ox,cy+oy,.0192);chip.rotation.z=yaw;scene.add(chip);target.push(chip);
+  }
+ }
+ addTray(.10,.24,.08,[-.022,0,.022],'QFP',0,trayQFP);
+ addTray(.10,-.24,.075,[-.024,-.008,.008,.024],'SOIC',Math.PI/2,traySOIC);
+
+ // PCB (90 x 100 mm) and six placement pads, matching board() in build_scene.lua.
+ boardGroup=new THREE.Group();boardGroup.position.set(CX,-.50,BELT_TOP+.0008);scene.add(boardGroup);
+ makeBox(.09,.10,.0016,pcbGreen,0,0,0,boardGroup);
+ const zt=.0008;
+ for(const yy of [.022,-.022]){
+  makeBox(.0146,.0146,.0002,goldMat,-.022,yy,zt+.0001,boardGroup);
+  makeBox(.017,.017,.00005,lightSilver,-.022,yy,zt+.00003,boardGroup);
+ }
+ for(const yy of [.033,.011,-.011,-.033])makeBox(.0095,.0062,.0002,goldMat,.022,yy,zt+.0001,boardGroup);
+ for(const sx of [-1,1])for(const sy of [-1,1])makeCylinder(.0035,.0035,.0002,goldMat,sx*.04,sy*.045,zt+.0001,boardGroup);
+ for(let i=0;i<6;i++){
+  makeBox(.002,.0012,.001,lightSilver,0,-.03+i*.012,zt+.0005,boardGroup);
+  makeBox(.002,.0012,.0006,darkMetal,.004,-.03+i*.012,zt+.0003,boardGroup);
+ }
+ makeBox(.006,.03,.006,lightSilver,.038,0,zt+.003,boardGroup);
+ makeBox(.005,.0025,.0012,lightSilver,-.022,0,zt+.0006,boardGroup);
+
+ const pads=[
+  {kind:'QFP',x:-.022,y:.022},{kind:'QFP',x:-.022,y:-.022},
+  {kind:'SOIC',x:.022,y:.033},{kind:'SOIC',x:.022,y:.011},
+  {kind:'SOIC',x:.022,y:-.011},{kind:'SOIC',x:.022,y:-.033}
+ ];
+ pads.forEach(p=>{
+  const packageMesh=chipGroup(p.kind);packageMesh.position.set(p.x,p.y,.0018);packageMesh.visible=false;
+  boardGroup.add(packageMesh);boardChips.push(packageMesh);
  });
- // IC source trays placed to the two sides of the work area.
- const trayMat=new THREE.MeshStandardMaterial({color:0x35495c,metalness:.35,roughness:.55});
- [[.078,.23,'QFP'],[.078,-.23,'SOIC']].forEach((t,idx)=>{
-   makeBox(.115,.09,.012,trayMat,t[0],t[1],.006);
-   for(let i=0;i<4;i++){
-     for(let k=0;k<3;k++){
-       const x=t[0]-.036+k*.036, y=t[1]-.025+i*.016;
-       makeBox(.021,.012,.001,new THREE.MeshStandardMaterial({color:0x17222d,roughness:.7}),x,y,.0125);
-     }
-   }
-   const label=makeBox(.04,.001,.001,idx===0?accent:cyan,t[0],t[1]+.052,.013);
- });
- // Place six example components on the target PCB when the first board is completed.
- pads.forEach((p,i)=>{
-   const packageMesh=chipGroup(p[2]);
-   packageMesh.position.set(p[0],p[1],.0158);
-   packageMesh.visible=false;
-   board.add(packageMesh); boardChips.push(packageMesh);
- });
- const light=makeCylinder(.008,.008,.003,cyan,.0,0,.31,scene);
 }
+
 function makeTool(){
  makeCylinder(.010,.014,.016,darkMetal,0,0,-.1635,j4);
  makeCylinder(.004,.004,.020,cyan,0,0,-.1575,j4);
@@ -547,11 +611,11 @@ function fitRenderer(){
 }
 window.addEventListener('resize',fitRenderer);
 function setView(which){
- const target=new THREE.Vector3(.18,0,.20);
+ const target=new THREE.Vector3(.16,0,.28);
  controls.target.copy(target);
- if(which==='top'){camera.position.set(.18,0,1.38);camera.up.set(0,1,0);}
- else if(which==='front'){camera.position.set(.22,-1.35,.30);camera.up.set(0,0,1);}
- else{camera.position.set(.92,-1.08,.78);camera.up.set(0,0,1);}
+ if(which==='top'){camera.position.set(.16,0,1.85);camera.up.set(0,1,0);}
+ else if(which==='front'){camera.position.set(.18,-2.0,.38);camera.up.set(0,0,1);}
+ else{camera.position.set(1.25,-1.55,1.02);camera.up.set(0,0,1);}
  camera.lookAt(target); controls.update();
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===which));
 }
@@ -665,36 +729,39 @@ function syncSlider(q){
 }
 function updateWorkpiece(q,t){
  if(!boardGroup)return;
- const transitions=stateTransitions;
- let activeTransition=null,cycle=-1,lastLoad=null,nextLoad=null;
- for(let i=0;i<transitions.length;i++){
-   if(transitions[i].t<=t) activeTransition=transitions[i];
-   if(transitions[i].state==='Loading PCB'){
-     if(transitions[i].t<=t){cycle++;lastLoad=transitions[i];}
-     else if(!nextLoad){nextLoad=transitions[i];}
-   }
+ let activeTransition=null,cycle=-1,lastLoad=null;
+ for(const tr of stateTransitions){
+  if(tr.t<=t)activeTransition=tr;
+  if(tr.state==='Loading PCB'&&tr.t<=t){cycle++;lastLoad=tr;}
  }
  const state=activeTransition?.state||'Waiting for PCB';
- const index=activeTransition?transitions.indexOf(activeTransition):-1;
- const end=transitions[index+1]?.t??(logRows[logRows.length-1]?.t||t);
+ const index=activeTransition?stateTransitions.indexOf(activeTransition):-1;
+ const end=stateTransitions[index+1]?.t??(logRows[logRows.length-1]?.t||t);
  const start=activeTransition?.t??0;
  const u=Math.max(0,Math.min(1,(t-start)/Math.max(.001,end-start)));
- if(state==='Loading PCB') boardGroup.position.y=-.50+.50*u;
- else if(state==='Unloading PCB') boardGroup.position.y=.50*u;
- else if(state==='Magazine elevator') boardGroup.position.y=.50;
- else if(!lastLoad) boardGroup.position.y=-.50;
- else boardGroup.position.y=0;
- let completed=0,activeCarry=null;
+ boardGroup.position.x=.30;
+ if(state==='Loading PCB'){boardGroup.position.y=-.50+.50*u;boardGroup.position.z=.0608;}
+ else if(state==='Unloading PCB'){boardGroup.position.y=.50*u;boardGroup.position.z=.0608;}
+ else if(state==='Magazine elevator'){boardGroup.position.y=.50;boardGroup.position.z=.0608+.014*(cycle+1);}
+ else if(!lastLoad){boardGroup.position.y=-.50;boardGroup.position.z=.0608;}
+ else{boardGroup.position.y=0;boardGroup.position.z=.0608;}
+
+ let completed=0,activeCarry=null,totalQFP=0,totalSOIC=0;
  for(const seg of motionSegments){
-   if(seg.cycle!==cycle) continue;
-   if(seg.state.startsWith('Placing ')){
-     if(seg.end<=t) completed++;
-     else if(seg.start<=t&&t<seg.end) activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
-   } else if(seg.state.startsWith('Picking ')&&seg.start<=t&&t<seg.end){
-     const pickComplete=seg.start+.58*(seg.end-seg.start);
-     if(t>=pickComplete) activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
-   }
+  if(seg.state.startsWith('Picking ')&&seg.start<=t){
+   if(seg.state.endsWith('QFP'))totalQFP++;else totalSOIC++;
+  }
+  if(seg.cycle!==cycle)continue;
+  if(seg.state.startsWith('Placing ')){
+   if(seg.end<=t)completed++;
+   else if(seg.start<=t&&t<seg.end)activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
+  }else if(seg.state.startsWith('Picking ')&&seg.start<=t&&t<seg.end){
+   const pickComplete=seg.start+.58*(seg.end-seg.start);
+   if(t>=pickComplete)activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
+  }
  }
+ trayQFP.forEach((chip,i)=>chip.visible=i>=totalQFP);
+ traySOIC.forEach((chip,i)=>chip.visible=i>=totalSOIC);
  boardChips.forEach((chip,i)=>chip.visible=i<Math.min(completed,boardChips.length));
  qfpCarry.visible=activeCarry==='QFP';
  soicCarry.visible=activeCarry==='SOIC';

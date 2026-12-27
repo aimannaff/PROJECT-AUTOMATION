@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCARA Lab | PCB Pick & Place</title>
+<meta name="description" content="Interactive 3D replay of an Epson LS3-B401S SCARA robot performing IC pick-and-place for PCB assembly.">
+<meta name="theme-color" content="#0b1018">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+:root{--bg:#0b1018;--panel:#111a27;--panel2:#151f2e;--line:#263548;--text:#edf3fa;--muted:#92a2b7;--cyan:#62d9ed;--lime:#b8f36b;--orange:#ffad66;--red:#ff6e72;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 80% -15%,#1a2c3d 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1180px,calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:20;background:rgba(11,16,24,.82);backdrop-filter:blur(16px);border-bottom:1px solid rgba(146,162,183,.14)}
+.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:800;letter-spacing:.12em}
+.brandmark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),#4c8eea);color:#08111a;font-weight:900}
+.navlinks{display:flex;gap:24px;color:var(--muted);font-size:13px}
+.navlinks a:hover{color:var(--text)}
+.navcta{border:1px solid var(--line);background:#121d2a;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700}
+.hero{padding:72px 0 38px;display:grid;grid-template-columns:1.25fr .75fr;gap:46px;align-items:end}
+.eyebrow{color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:.2em;font-weight:800}
+h1{font-size:clamp(36px,5vw,64px);line-height:1.02;letter-spacing:-.055em;margin:15px 0 18px;max-width:720px}
+.lead{font-size:16px;color:#b4c1d1;max-width:650px;margin:0}
+.hero-side{border-left:1px solid var(--line);padding:8px 0 8px 24px;color:var(--muted);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pill{border:1px solid #314256;border-radius:999px;padding:6px 10px;color:#c6d4e3;font-size:11px}
+.pill.active{border-color:#397080;color:var(--cyan);background:#10232d}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:22px 0 14px}
+.section-head h2{font-size:22px;letter-spacing:-.03em;margin:0}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.viewer-shell{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.viewer-card,.control-card,.panel,.metric,.resource,.clip{background:linear-gradient(145deg,rgba(20,31,46,.98),rgba(14,22,33,.98));border:1px solid var(--line);border-radius:var(--radius)}
+.viewport{height:560px;position:relative;overflow:hidden;border-radius:var(--radius);background:radial-gradient(ellipse at 50% 35%,#182838,#0c131d 72%)}
+#viewer{width:100%;height:100%;display:block;touch-action:none}
+.viewer-top{position:absolute;left:18px;top:16px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.viewer-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:#dce7f1;text-transform:uppercase}
+.viewer-hint{position:absolute;right:16px;top:16px;color:#9aacc0;font-size:10px;background:#0d1722b8;border:1px solid #344659;border-radius:999px;padding:7px 10px;pointer-events:none}
+.loadnote{position:absolute;inset:0;display:grid;place-items:center;color:#b2c0cf;font-size:13px;background:rgba(10,15,23,.86);z-index:3;text-align:center;padding:24px}
+.loadnote.hidden{display:none}
+.viewtools{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;flex-wrap:wrap}
+.toolbtn,.speedbtn,.controlbtn{border:1px solid #36495e;background:rgba(14,23,34,.88);color:#dce7f1;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:700}
+.toolbtn:hover,.speedbtn:hover,.controlbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.toolbtn.selected,.speedbtn.selected{background:#14303b;border-color:#3b8c9e;color:var(--cyan)}
+.control-card{padding:18px;display:flex;flex-direction:column;gap:16px}
+.control-title{display:flex;justify-content:space-between;align-items:center}
+.control-title strong{font-size:14px}
+.state{font-size:10px;border-radius:999px;padding:5px 8px;color:var(--lime);background:#203020;border:1px solid #3d5b37}
+.state.warn{color:var(--orange);background:#33261c;border-color:#6b4b2e}
+.state.error{color:var(--red);background:#351e25;border-color:#75404a}
+.time-row{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.scrub{margin-top:-8px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.primary{background:var(--cyan);border:0;color:#07131a;border-radius:11px;padding:11px 12px;font-size:12px;font-weight:900}
+.secondary{background:#1a2939;border:1px solid #34485d;color:#e4eef8;border-radius:11px;padding:11px 12px;font-size:12px;font-weight:800}
+.speed-row{display:flex;gap:6px}
+.speedbtn{flex:1;padding:7px 4px}
+.subtle-label{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:#8194a9;font-weight:800}
+.joints{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.joint{background:#0d1722;border:1px solid #233447;border-radius:11px;padding:10px}
+.joint span{display:block;font-size:10px;color:var(--muted)}
+.joint b{display:block;font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:2px}
+.manual{border-top:1px solid var(--line);padding-top:13px}
+.manual summary{cursor:pointer;color:#c6d5e5;font-size:12px;font-weight:750}
+.sliderline{margin-top:12px}
+.sliderhead{display:flex;justify-content:space-between;font-size:11px;color:#bac8d7}
+.sliderline input{margin:7px 0 0}
+.smallnote{color:#7f92a8;font-size:10px;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 50px}
+.metric{padding:17px 18px}
+.metric .name{color:var(--muted);font-size:11px}
+.metric strong{display:block;font-size:26px;letter-spacing:-.04em;margin:5px 0 2px;font-variant-numeric:tabular-nums}
+.metric small{color:#7f91a5;font-size:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{padding:22px}
+.panel h3{margin:0 0 8px;font-size:15px}
+.panel p{margin:0;color:var(--muted);font-size:13px}
+.process{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:18px}
+.step{position:relative;border:1px solid var(--line);background:#0e1824;border-radius:13px;padding:13px 11px;min-height:120px}
+.step .num{font-size:10px;color:var(--cyan);font-weight:900}
+.step b{display:block;font-size:12px;margin:8px 0 5px}
+.step span{color:#8799ad;font-size:10px}
+.step:not(:last-child):after{content:"›";position:absolute;right:-9px;top:42%;color:#647a90;font-size:21px;z-index:1}
+.imagepair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.imagepair img,.clip img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#0b141e;object-fit:cover}
+.imagepair img{height:190px}
+.caption{color:#8194a9;font-size:10px;margin-top:7px}
+.specs{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+.specs td,.specs th{padding:10px 9px;border-bottom:1px solid #263547;text-align:left}
+.specs th{color:#95a9bd;font-weight:700}
+.specs td{color:#dce6f0}
+.math{font-family:Georgia,"Times New Roman",serif;color:#e8f1f8;background:#0b1520;border:1px solid #26384c;border-radius:11px;padding:13px 15px;margin-top:12px;font-size:14px;overflow-x:auto}
+.resultbar{height:8px;border-radius:99px;background:#243449;overflow:hidden;margin:10px 0 5px}
+.resultbar i{display:block;height:100%;width:76%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px}
+.clips{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.clip{padding:12px}
+.clip video{width:100%;display:block;border-radius:11px;background:#05090e;aspect-ratio:16/9}
+.clip h3{font-size:13px;margin:10px 4px 2px}
+.clip p{font-size:11px;color:var(--muted);margin:0 4px}
+.chartimg{width:100%;border-radius:11px;border:1px solid var(--line);margin-top:12px}
+.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.resource{padding:17px}
+.resource .icon{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:#1b3441;color:var(--cyan);font-weight:900;margin-bottom:12px}
+.resource b{font-size:13px;display:block}
+.resource p{font-size:11px;color:var(--muted);margin:5px 0 13px}
+.resource a{font-size:11px;color:var(--cyan);font-weight:800}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:24px 0 36px;color:#8193a7;font-size:11px;display:flex;justify-content:space-between;gap:15px}
+footer strong{color:#cad7e5}
+.tagline{color:#7e90a4}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:22px;padding-top:48px}.hero-side{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}.viewer-shell{grid-template-columns:1fr}.viewport{height:480px}.control-card{display:grid;grid-template-columns:1fr 1fr;align-items:start}.control-title,.manual{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,1fr)}.process{grid-template-columns:repeat(3,1fr)}.step:nth-child(3):after{display:none}}
+@media(max-width:620px){.wrap{width:min(100% - 24px,1180px)}.navlinks{display:none}.hero{padding-top:36px}.viewport{height:370px}.control-card{display:flex}.grid2,.clips{grid-template-columns:1fr}.process{grid-template-columns:1fr 1fr}.step:nth-child(2):after,.step:nth-child(4):after{display:none}.imagepair{grid-template-columns:1fr}.imagepair img{height:auto;max-height:240px}.resources{grid-template-columns:1fr}.kpis{gap:8px}.metric{padding:14px}.metric strong{font-size:22px}footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#"><span class="brandmark">S</span><span>SCARA LAB <span style="color:#71869c;font-weight:600">/ AUTOMATION</span></span></a>
+    <nav class="navlinks"><a href="#viewerSection">3D viewer</a><a href="#process">Process</a><a href="#engineering">Engineering</a><a href="#results">Results</a></nav>
+    <a class="navcta" href="https://github.com/aimannaff/PROJECT-AUTOMATION" target="_blank" rel="noreferrer">View repository ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Interactive project showcase · KKMM4833</div>
+      <h1>Automated IC pick-and-place for PCB assembly.</h1>
+      <p class="lead">Explore the Epson LS3-B401S SCARA robot, replay its recorded joint motion in 3D, and see how robotic automation supports faster and more consistent electronics assembly.</p>
+    </div>
+    <div class="hero-side">
+      <div class="pills"><span class="pill active">Epson LS3-B401S</span><span class="pill">4-DOF SCARA</span><span class="pill">CoppeliaSim data</span></div>
+      <div><strong style="color:#e6eef7">Project focus</strong><br>Efficiency · Precision · Production speed</div>
+      <p style="margin:12px 0 0">The 3D viewer replays recorded joint values from the project CSV log. It is a visual replay, not a live CoppeliaSim or real-robot connection.</p>
+    </div>
+  </section>
+
+  <section id="viewerSection">
+    <div class="section-head">
+      <div><h2>3D robot viewer</h2><p>Drag to orbit · Scroll to zoom · Select a view or replay the recorded motion.</p></div>
+      <span class="pill active">Recorded motion replay</span>
+    </div>
+    <div class="viewer-shell">
+      <div class="viewer-card">
+        <div class="viewport">
+          <canvas id="viewer"></canvas>
+          <div class="viewer-top"><span class="live-dot"></span><span class="viewer-label">LS3-B401S · 3D workcell</span></div>
+          <div class="viewer-hint">ORBIT · ZOOM · PAN</div>
+          <div class="loadnote" id="loadnote"><div><strong>Loading robot model…</strong><br><span style="color:#7f93a8">Reading the robot link meshes from the project repository.</span></div></div>
+          <div class="viewtools">
+            <button class="toolbtn selected" data-view="iso">Isometric</button>
+            <button class="toolbtn" data-view="top">Top</button>
+            <button class="toolbtn" data-view="front">Front</button>
+            <button class="toolbtn" id="trailBtn">Hide path</button>
+          </div>
+        </div>
+      </div>
+      <aside class="control-card">
+        <div class="control-title"><strong>Simulation controls</strong><span class="state warn" id="stateBadge">LOADING</span></div>
+        <div>
+          <div class="time-row"><span id="currentTime">00:00.00</span><span id="totalTime">/ 02:15.36</span></div>
+          <input class="scrub" id="timeline" type="range" min="0" max="135.36" step="0.02" value="0" aria-label="Simulation timeline">
+          <div class="action-row">
+            <button class="primary" id="playBtn">▶ Play replay</button>
+            <button class="secondary" id="resetBtn">↺ Reset</button>
+          </div>
+        </div>
+        <div>
+          <div class="subtle-label" style="margin-bottom:8px">Playback speed</div>
+          <div class="speed-row">
+            <button class="speedbtn" data-speed="0.5">0.5×</button>
+            <button class="speedbtn selected" data-speed="1">1×</button>
+            <button class="speedbtn" data-speed="2">2×</button>
+          </div>
+        </div>
+        <div>
+          <div class="subtle-label" style="margin-bottom:8px">Robot joint position</div>
+          <div class="joints">
+            <div class="joint"><span>J1 · Base</span><b id="j1Value">0.0°</b></div>
+            <div class="joint"><span>J2 · Arm</span><b id="j2Value">0.0°</b></div>
+            <div class="joint"><span>J3 · Vertical</span><b id="j3Value">0.0 mm</b></div>
+            <div class="joint"><span>J4 · Tool</span><b id="j4Value">0.0°</b></div>
+          </div>
+        </div>
+        <div>
+          <div class="subtle-label">Current operation</div>
+          <div style="font-size:14px;font-weight:800;margin-top:4px" id="operation">Preparing replay</div>
+          <p class="smallnote" id="operationHint">Motion values are read from data/joint_log.csv.</p>
+        </div>
+        <details class="manual">
+          <summary>Manual joint controls</summary>
+          <div class="sliderline"><div class="sliderhead"><span>J1 rotation</span><b id="m1Label">0°</b></div><input id="m1" type="range" min="-132" max="132" value="0" step="1"></div>
+          <div class="sliderline"><div class="sliderhead"><span>J2 rotation</span><b id="m2Label">0°</b></div><input id="m2" type="range" min="-141" max="141" value="0" step="1"></div>
+          <div class="sliderline"><div class="sliderhead"><span>J3 downstroke</span><b id="m3Label">0 mm</b></div><input id="m3" type="range" min="0" max="150" value="0" step="1"></div>
+          <div class="sliderline"><div class="sliderhead"><span>J4 tool rotation</span><b id="m4Label">0°</b></div><input id="m4" type="range" min="-360" max="360" value="0" step="1"></div>
+          <p class="smallnote">Moving a slider pauses the recorded replay and lets you inspect the robot joints manually.</p>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Project performance">
+    <div class="metric"><div class="name">Average board period</div><strong>33.21 s</strong><small>Including conveyor movement</small></div>
+    <div class="metric"><div class="name">Pick-and-place time</div><strong>3.84 s</strong><small>Average per IC</small></div>
+    <div class="metric"><div class="name">Estimated production</div><strong>108 <span style="font-size:14px;color:#9eb0c3">boards/h</span></strong><small>Based on simulation period</small></div>
+    <div class="metric"><div class="name">Maximum FK difference</div><strong>0.008 <span style="font-size:14px;color:#9eb0c3">mm</span></strong><small>Compared with the recorded pose log</small></div>
+  </section>
+
+  <section id="process">
+    <div class="section-head"><div><h2>How the assembly cell works</h2><p>The simulated robot performs the pick-and-place stage of a PCB assembly line.</p></div></div>
+    <div class="panel">
+      <div class="process">
+        <div class="step"><span class="num">01 / FEED</span><b>PCB arrives</b><span>Conveyor brings the board to the work position.</span></div>
+        <div class="step"><span class="num">02 / PICK</span><b>Pick an IC</b><span>Vacuum suction cup collects a component from the tray.</span></div>
+        <div class="step"><span class="num">03 / MOVE</span><b>Transfer</b><span>SCARA joints move the IC to the target pad.</span></div>
+        <div class="step"><span class="num">04 / PLACE</span><b>Place component</b><span>IC is positioned and released onto the PCB.</span></div>
+        <div class="step"><span class="num">05 / CHECK</span><b>AOI check</b><span>Camera checks the board before it moves out.</span></div>
+      </div>
+      <div class="imagepair">
+        <div><img src="images/top_view.jpg" alt="Top view of the simulated assembly cell"><div class="caption">Top view of the assembly cell</div></div>
+        <div><img src="images/front_view.jpg" alt="Front view of the simulated assembly cell"><div class="caption">Front view of the assembly cell</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="engineering" style="margin-top:48px">
+    <div class="section-head"><div><h2>Robot engineering</h2><p>Simple reference information for the robot and its kinematics.</p></div></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Epson LS3-B401S SCARA</h3>
+        <p>SCARA means Selective Compliance Assembly Robot Arm. It has two horizontal rotary joints, one vertical linear joint and one tool-rotation joint.</p>
+        <img class="chartimg" src="robot/robot_render.png" alt="Epson LS3-B401S robot model" style="max-height:245px;object-fit:contain;background:#0c1520">
+        <table class="specs">
+          <tr><th>Specification</th><th>Project model</th></tr>
+          <tr><td>Degrees of freedom</td><td>4</td></tr>
+          <tr><td>Arm 1 length</td><td>225 mm</td></tr>
+          <tr><td>Arm 2 length</td><td>175 mm</td></tr>
+          <tr><td>Horizontal reach used</td><td>400 mm</td></tr>
+          <tr><td>Rated payload</td><td>3 kg</td></tr>
+        </table>
+      </div>
+      <div class="panel">
+        <h3>DH parameters used</h3>
+        <p>The DH method describes the link geometry using θ, d, a and α. The table below follows the coordinate-frame convention documented in this project.</p>
+        <img class="chartimg" src="images/dh_frames.png" alt="DH coordinate frames" style="max-height:190px;object-fit:contain;background:#0c1520">
+        <table class="specs">
+          <tr><th>Joint</th><th>θᵢ</th><th>dᵢ (m)</th><th>aᵢ (m)</th><th>αᵢ</th></tr>
+          <tr><td>1</td><td>θ₁</td><td>0.1445</td><td>0.225</td><td>0°</td></tr>
+          <tr><td>2</td><td>θ₂</td><td>0</td><td>0.175</td><td>0°</td></tr>
+          <tr><td>3</td><td>0</td><td>−q₃</td><td>0</td><td>0°</td></tr>
+          <tr><td>4</td><td>θ₄</td><td>−0.025</td><td>0</td><td>0°</td></tr>
+        </table>
+        <div class="caption">q₃ is the downward movement of the vertical shaft. Use one frame convention consistently.</div>
+      </div>
+      <div class="panel">
+        <h3>Forward kinematics</h3>
+        <p>Forward kinematics calculates the tool position from the joint values.</p>
+        <div class="math">x = a₁ cos θ₁ + a₂ cos(θ₁ + θ₂)</div>
+        <div class="math">y = a₁ sin θ₁ + a₂ sin(θ₁ + θ₂)</div>
+        <div class="math">z = d₁ − q₃ − 0.025</div>
+        <div class="math">φ = θ₁ + θ₂ + θ₄</div>
+      </div>
+      <div class="panel">
+        <h3>Inverse kinematics</h3>
+        <p>Inverse kinematics finds the joint values needed to reach a target position.</p>
+        <div class="math">c₂ = (x² + y² − a₁² − a₂²) / (2a₁a₂)</div>
+        <div class="math">s₂ = ±√(1 − c₂²), &nbsp; θ₂ = atan2(s₂,c₂)</div>
+        <div class="math">θ₁ = atan2(y,x) − atan2(a₂s₂, a₁ + a₂c₂)</div>
+        <div class="math">q₃ = d₁ − z − 0.025, &nbsp; θ₄ = φ − (θ₁ + θ₂)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" style="margin-top:48px">
+    <div class="section-head"><div><h2>Simulation results</h2><p>Project values are based on the recorded CoppeliaSim run, not physical factory measurements.</p></div></div>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Cycle time per board</h3>
+        <p>The average board period includes the conveyor movement between boards.</p>
+        <img class="chartimg" src="images/cycle_time.png" alt="Cycle time result chart">
+      </div>
+      <div class="panel">
+        <h3>Robot joint movement</h3>
+        <p>The joint-angle plot shows how the four joints change during the process.</p>
+        <img class="chartimg" src="images/joint_angles.png" alt="Joint angles result chart">
+      </div>
+      <div class="panel">
+        <h3>Vertical shaft movement</h3>
+        <p>J3 moves down to pick or place a component and returns to a safe height.</p>
+        <img class="chartimg" src="images/j3_stroke.png" alt="J3 stroke chart">
+      </div>
+      <div class="panel">
+        <h3>Tool centre-point path</h3>
+        <p>The recorded TCP path shows the motion between the tray and PCB locations.</p>
+        <img class="chartimg" src="images/tcp_path.png" alt="TCP path chart">
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>What the results mean</h3>
+      <div class="grid2" style="margin-top:12px">
+        <div><strong style="color:var(--cyan);font-size:13px">Efficiency</strong><p>The robot repeats the same pick-and-place sequence. The average board period is 33.21 seconds, including conveyor movement.</p></div>
+        <div><strong style="color:var(--cyan);font-size:13px">Precision</strong><p>The recorded forward-kinematics comparison has a maximum position difference of about 0.008 mm. This is a simulation comparison, not a real robot accuracy test.</p></div>
+        <div><strong style="color:var(--cyan);font-size:13px">Production speed</strong><p>The estimated production rate is about 108 boards per hour. Each board has six IC components.</p></div>
+        <div><strong style="color:var(--cyan);font-size:13px">Important limitations</strong><p>The simulation does not fully model real friction, backlash, vibration or sensor errors. Real-world testing is still needed.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="clips" style="margin-top:48px">
+    <div class="section-head"><div><h2>Simulation videos</h2><p>Watch the saved CoppeliaSim recordings from different camera angles.</p></div></div>
+    <div class="clips">
+      <div class="clip"><video controls preload="metadata" src="videos/scara_top_view.mp4"></video><h3>Top-view simulation</h3><p>View the robot movement and component placement from above.</p></div>
+      <div class="clip"><video controls preload="metadata" src="videos/scara_front_view.mp4"></video><h3>Front-view simulation</h3><p>View the robot arm and vertical shaft movement from the front.</p></div>
+    </div>
+  </section>
+
+  <section style="margin-top:48px">
+    <div class="section-head"><div><h2>Project resources</h2><p>Open the original project files and supporting materials.</p></div></div>
+    <div class="resources">
+      <div class="resource"><div class="icon">3D</div><b>Robot STL model</b><p>Download the complete robot and separated link meshes.</p><a href="robot/">Browse robot files ↗</a></div>
+      <div class="resource"><div class="icon">SIM</div><b>CoppeliaSim scene</b><p>Prepared simulation scene and controller scripts.</p><a href="simulation/PCB_SCARA_LS3B401S.zip">Download scene ZIP ↗</a></div>
+      <div class="resource"><div class="icon">CSV</div><b>Motion data</b><p>Joint log and pick-and-place pose data used by this viewer.</p><a href="data/">Browse data files ↗</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap"><div><strong>SCARA LAB</strong> · Implementation of Robot Arm Simulation in Assembly Lines</div><div class="tagline">Student project showcase · AI assistance declared in repository README</div></footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const RAW = 'https://raw.githubusercontent.com/aimannaff/PROJECT-AUTOMATION/main/';
+const MESH = RAW + 'simulation/meshes/';
+const canvas = document.getElementById('viewer');
+const loadnote = document.getElementById('loadnote');
+const renderer = new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+renderer.setClearColor(0x0c1520,1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c1520);
+scene.fog = new THREE.Fog(0x0c1520,1.8,4.8);
+const camera = new THREE.PerspectiveCamera(42,1,0.01,20);
+camera.up.set(0,0,1);
+camera.position.set(0.92,-1.08,0.78);
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.target.set(0.18,0,0.20);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 0.35;
+controls.maxDistance = 2.8;
+controls.maxPolarAngle = Math.PI*0.49;
+
+scene.add(new THREE.HemisphereLight(0xd8edff,0x283747,2.0));
+const key = new THREE.DirectionalLight(0xffffff,3.0); key.position.set(0.5,-0.7,1.7); scene.add(key);
+const rim = new THREE.DirectionalLight(0x4bc9ef,1.8); rim.position.set(-1,0.8,0.7); scene.add(rim);
+const fill = new THREE.PointLight(0xffbd88,0.9,3); fill.position.set(0.4,0.5,0.6); scene.add(fill);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.2),new THREE.MeshStandardMaterial({color:0x111e2b,roughness:0.9,metalness:0.1}));
+floor.position.set(0.20,0,0); floor.position.z=-0.025; scene.add(floor);
+const grid = new THREE.GridHelper(1.2,30,0x385168,0x1d2c3b);
+grid.rotation.x=Math.PI/2; grid.position.set(0.2,0,-0.022); scene.add(grid);
+const axes = new THREE.AxesHelper(0.16); axes.position.set(0,0,0.005); scene.add(axes);
+
+const silver = new THREE.MeshStandardMaterial({color:0xdde6ed,metalness:0.42,roughness:0.31});
+const lightSilver = new THREE.MeshStandardMaterial({color:0xb9c6d0,metalness:0.48,roughness:0.33});
+const darkMetal = new THREE.MeshStandardMaterial({color:0x273746,metalness:0.55,roughness:0.35});
+const accent = new THREE.MeshStandardMaterial({color:0xe45f54,metalness:0.32,roughness:0.38});
+const cyan = new THREE.MeshStandardMaterial({color:0x5bd7ee,emissive:0x124b59,metalness:0.2,roughness:0.35});
+const robot = new THREE.Group(); scene.add(robot);
+let j1,j2,j3,j4,carryChip,pathLine,logRows=[],poseRows=[],placedMeshes=[];
+let pathVisible=true, playing=false, playTime=0, playSpeed=1, lastFrame=0, dataReady=false;
+const durationLabel=document.getElementById('totalTime');
+const timeline=document.getElementById('timeline');
+const playBtn=document.getElementById('playBtn');
+const speedBtns=[...document.querySelectorAll('.speedbtn')];
+
+function makeBox(w,h,d,mat,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+}
+function makeCylinder(rt,rb,height,mat,x,y,z,parent=scene){
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,height,32),mat); mesh.rotation.x=Math.PI/2; mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+}
+function chipGroup(kind,mat=true){
+ const g=new THREE.Group();
+ const isQ=kind==='QFP', w=isQ?0.012:0.009, h=isQ?0.012:0.004;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.002),new THREE.MeshStandardMaterial({color:0x252b32,metalness:0.18,roughness:0.6}));
+ body.position.z=0.001; g.add(body);
+ const pinMat=new THREE.MeshStandardMaterial({color:0xb9c3cc,metalness:0.8,roughness:0.24});
+ const n=isQ?8:4;
+ for(let i=0;i<n;i++){
+   const q=(i-(n-1)/2)*(isQ?0.00165:0.0017);
+   if(isQ){
+     for(const side of [-1,1]){
+       const p=makeBox(0.00065,0.00075,0.0007,pinMat,side*(w/2+0.00015),q,0.0004,g);
+       const p2=makeBox(0.00075,0.00065,0.0007,pinMat,q,side*(h/2+0.00015),0.0004,g);
+     }
+   } else {
+     for(const side of [-1,1]) makeBox(0.0011,0.00065,0.0007,pinMat,q,side*(h/2+0.00012),0.0004,g);
+   }
+ }
+ return g;
+}
+function parseMesh(text){
+ const v=text.trim().split(/\s+/).map(Number), nv=v[0], nf=v[1];
+ if(!nv||!nf||v.length<2+nv*3+nf*3) throw new Error('Invalid mesh text');
+ const positions=v.slice(2,2+nv*3);
+ const indices=v.slice(2+nv*3,2+nv*3+nf*3);
+ const geom=new THREE.BufferGeometry();
+ geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geom.setIndex(indices);
+ geom.computeVertexNormals();
+ geom.computeBoundingSphere();
+ return geom;
+}
+async function fetchMesh(name,material,offset,parent){
+ const res=await fetch(MESH+name);
+ if(!res.ok) throw new Error('Could not load '+name);
+ const geom=parseMesh(await res.text());
+ const obj=new THREE.Mesh(geom,material);
+ obj.position.set(offset[0],offset[1],offset[2]);
+ obj.castShadow=true; obj.receiveShadow=true; parent.add(obj);
+ return obj;
+}
+function addFallbackRobot(){
+ const pedestal=makeCylinder(.075,.085,.14,darkMetal,0,0,.07,robot);
+ makeCylinder(.065,.065,.10,silver,0,0,.18,robot);
+ j1=new THREE.Group(); j1.position.set(0,0,.16); robot.add(j1);
+ makeBox(.225,.055,.055,silver,.112,0,.01,j1);
+ j2=new THREE.Group(); j2.position.set(.225,0,.07); j1.add(j2);
+ makeBox(.175,.05,.05,lightSilver,.087,0,0,j2);
+ j3=new THREE.Group(); j3.position.set(.175,0,.07); j2.add(j3);
+ j4=new THREE.Group(); j3.add(j4);
+ makeCylinder(.018,.018,.18,darkMetal,0,0,-.09,j4);
+ makeCylinder(.012,.012,.015,cyan,0,0,-.18,j4);
+ makeToolChip();
+}
+function makeToolChip(){
+ carryChip=chipGroup('QFP');
+ carryChip.position.set(0,0,-.191);
+ j4.add(carryChip); carryChip.visible=false;
+}
+function buildCell(){
+ // Raised robot pedestal and basic workbench furniture.
+ makeCylinder(.065,.075,.14,darkMetal,0,0,.07,robot);
+ const table=new THREE.Mesh(new THREE.BoxGeometry(.82,.62,.018),new THREE.MeshStandardMaterial({color:0x293847,metalness:.42,roughness:.55}));
+ table.position.set(.20,0,-.012); scene.add(table);
+ // Conveyor and PCB.
+ makeBox(.72,.16,.018,darkMetal,.28,0,.006);
+ for(let x=-.03;x<.61;x+=.10) makeCylinder(.012,.012,.14,lightSilver,x,0,.016);
+ const board=new THREE.Group(); board.position.set(.30,0,.0494); scene.add(board);
+ makeBox(.15,.09,.028,new THREE.MeshStandardMaterial({color:0x17694f,metalness:.12,roughness:.7}),0,0,0,board);
+ makeBox(.142,.082,.001, new THREE.MeshStandardMaterial({color:0x247d5e,metalness:.08,roughness:.8}),0,0,.0145,board);
+ // PCB pad markers.
+ const padMat=new THREE.MeshStandardMaterial({color:0xd4a64e,metalness:.7,roughness:.3});
+ const pads=[[-.022,.022,'QFP'],[-.022,-.022,'QFP'],[.022,.033,'SOIC'],[.022,.011,'SOIC'],[.022,-.011,'SOIC'],[.022,-.033,'SOIC']];
+ pads.forEach((p,i)=>{
+   const w=p[2]==='QFP'?.014:.011, h=p[2]==='QFP'?.014:.007;
+   makeBox(w,h,.001,padMat,p[0],p[1],.0155,board);
+ });
+ // IC source trays placed to the two sides of the work area.
+ const trayMat=new THREE.MeshStandardMaterial({color:0x35495c,metalness:.35,roughness:.55});
+ [[.078,.23,'QFP'],[.078,-.23,'SOIC']].forEach((t,idx)=>{
+   makeBox(.115,.09,.012,trayMat,t[0],t[1],.006);
+   for(let i=0;i<4;i++){
+     for(let k=0;k<3;k++){
+       const x=t[0]-.036+k*.036, y=t[1]-.025+i*.016;
+       makeBox(.021,.012,.001,new THREE.MeshStandardMaterial({color:0x17222d,roughness:.7}),x,y,.0125);
+     }
+   }
+   const label=makeBox(.04,.001,.001,idx===0?accent:cyan,t[0],t[1]+.052,.013);
+ });
+ // Place six example components on the target PCB when the first board is completed.
+ placedMeshes=[];
+ pads.forEach((p,i)=>{
+   const packageMesh=chipGroup(p[2]);
+   packageMesh.position.set(p[0],p[1],.0158);
+   packageMesh.visible=false;
+   board.add(packageMesh); placedMeshes.push(packageMesh);
+ });
+ const light=makeCylinder(.008,.008,.003,cyan,.0,0,.31,scene);
+}
+function makeTool(){
+ const cup=makeCylinder(.010,.014,.012,darkMetal,0,0,-.177,j4);
+ const nozzle=makeCylinder(.004,.004,.016,cyan,0,0,-.188,j4);
+ carryChip=chipGroup('QFP');
+ carryChip.position.set(0,0,-.198);
+ j4.add(carryChip); carryChip.visible=false;
+}
+async function buildRobot(){
+ const base=await fetchMesh('base.txt',silver,[0,0,0],robot);
+ j1=new THREE.Group(); j1.position.set(0,0,.16); robot.add(j1);
+ await fetchMesh('arm1.txt',silver,[0,0,-.16],j1);
+ await fetchMesh('duct.txt',darkMetal,[0,0,-.16],j1);
+ j2=new THREE.Group(); j2.position.set(.225,0,.07); j1.add(j2);
+ await fetchMesh('arm2.txt',silver,[-.225,0,-.23],j2);
+ j3=new THREE.Group(); j3.position.set(.175,0,.07); j2.add(j3);
+ j4=new THREE.Group(); j3.add(j4);
+ await fetchMesh('shaft.txt',lightSilver,[-.4,0,-.30],j4);
+ makeTool();
+}
+function fitRenderer(){
+ const rect=canvas.getBoundingClientRect();
+ if(!rect.width||!rect.height) return;
+ renderer.setSize(rect.width,rect.height,false);
+ camera.aspect=rect.width/rect.height; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',fitRenderer);
+function setView(which){
+ const target=new THREE.Vector3(.18,0,.20);
+ controls.target.copy(target);
+ if(which==='top'){camera.position.set(.18,0,1.38);camera.up.set(0,1,0);}
+ else if(which==='front'){camera.position.set(.22,-1.35,.30);camera.up.set(0,0,1);}
+ else{camera.position.set(.92,-1.08,.78);camera.up.set(0,0,1);}
+ camera.lookAt(target); controls.update();
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('selected',b.dataset.view===which));
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.getElementById('trailBtn').addEventListener('click',()=>{
+ pathVisible=!pathVisible; if(pathLine) pathLine.visible=pathVisible;
+ document.getElementById('trailBtn').textContent=pathVisible?'Hide path':'Show path';
+});
+function parseCsv(text){
+ const lines=text.trim().split(/\r?\n/);
+ return lines.slice(1).filter(Boolean).map(line=>{
+   const c=line.split(',');
+   return c;
+ });
+}
+async function loadMotion(){
+ const res=await fetch(RAW+'data/joint_log.csv');
+ if(!res.ok) throw new Error('Could not load joint log');
+ const rows=parseCsv(await res.text());
+ logRows=rows.map(c=>({
+   t:Number(c[0]),q1:Number(c[1]),q2:Number(c[2]),d3:Number(c[3]),q4:Number(c[4]),
+   x:Number(c[5])+.25,y:Number(c[6]),z:Number(c[7])-.75,state:(c.slice(8).join(',')||'Idle').trim()
+ })).filter(r=>Number.isFinite(r.t)&&Number.isFinite(r.q1));
+ if(!logRows.length) throw new Error('Joint log has no motion rows');
+ const points=[];
+ for(let i=0;i<logRows.length;i+=6) points.push(new THREE.Vector3(logRows[i].x,logRows[i].y,logRows[i].z));
+ if(points.length>1){
+   const geom=new THREE.BufferGeometry().setFromPoints(points);
+   pathLine=new THREE.Line(geom,new THREE.LineBasicMaterial({color:0x62d9ed,transparent:true,opacity:.78}));
+   scene.add(pathLine);
+ }
+ const maxT=logRows[logRows.length-1].t;
+ timeline.max=String(maxT); timeline.value='0';
+ durationLabel.textContent='/ '+formatTime(maxT);
+ dataReady=true;
+}
+function formatTime(t){
+ const m=Math.floor(t/60),s=t-m*60;
+ return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0');
+}
+function findFrame(t){
+ let lo=0,hi=logRows.length-1;
+ while(lo<hi){const mid=(lo+hi)>>1;if(logRows[mid].t<t)lo=mid+1;else hi=mid;}
+ return Math.max(0,lo-1);
+}
+function sampleAt(t){
+ const i=findFrame(t),a=logRows[i],b=logRows[Math.min(i+1,logRows.length-1)];
+ const f=b.t===a.t?0:Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t)));
+ return {
+  q1:a.q1+(b.q1-a.q1)*f,q2:a.q2+(b.q2-a.q2)*f,
+  d3:a.d3+(b.d3-a.d3)*f,q4:a.q4+(b.q4-a.q4)*f,
+  state:f<.5?a.state:b.state
+ };
+}
+function updateJointUI(q){
+ const d=n=>(n*180/Math.PI).toFixed(1);
+ document.getElementById('j1Value').textContent=d(q.q1)+'°';
+ document.getElementById('j2Value').textContent=d(q.q2)+'°';
+ document.getElementById('j3Value').textContent=(q.d3*1000).toFixed(1)+' mm';
+ document.getElementById('j4Value').textContent=d(q.q4)+'°';
+ document.getElementById('operation').textContent=q.state||'Idle';
+ const badge=document.getElementById('stateBadge');
+ const s=(q.state||'').toLowerCase();
+ badge.textContent=(q.state||'IDLE').toUpperCase();
+ badge.className='state'+(s.includes('inspection')?' warn':'');
+}
+function applyJoints(q){
+ if(!j1)return;
+ j1.rotation.z=q.q1;
+ j2.rotation.z=q.q2;
+ j3.position.z=.07-q.d3;
+ j4.rotation.z=q.q4;
+ updateJointUI(q);
+}
+function setManual(values){
+ playing=false;playBtn.textContent='▶ Play replay';
+ const q={q1:values[0]*Math.PI/180,q2:values[1]*Math.PI/180,d3:values[2]/1000,q4:values[3]*Math.PI/180,state:'Manual joint control'};
+ applyJoints(q);
+ document.getElementById('operationHint').textContent='Manual position. Press Reset or Play replay to return to recorded motion.';
+}
+const manualIds=['m1','m2','m3','m4'];
+manualIds.forEach((id,i)=>document.getElementById(id).addEventListener('input',()=>{
+ const vals=manualIds.map(x=>Number(document.getElementById(x).value));
+ document.getElementById('m1Label').textContent=vals[0]+'°';
+ document.getElementById('m2Label').textContent=vals[1]+'°';
+ document.getElementById('m3Label').textContent=vals[2]+' mm';
+ document.getElementById('m4Label').textContent=vals[3]+'°';
+ setManual(vals);
+}));
+function syncSlider(q){
+ document.getElementById('m1').value=String(Math.round(q.q1*180/Math.PI));
+ document.getElementById('m2').value=String(Math.round(q.q2*180/Math.PI));
+ document.getElementById('m3').value=String(Math.round(q.d3*1000));
+ document.getElementById('m4').value=String(Math.round(q.q4*180/Math.PI));
+ document.getElementById('m1Label').textContent=document.getElementById('m1').value+'°';
+ document.getElementById('m2Label').textContent=document.getElementById('m2').value+'°';
+ document.getElementById('m3Label').textContent=document.getElementById('m3').value+' mm';
+ document.getElementById('m4Label').textContent=document.getElementById('m4').value+'°';
+}
+function renderAt(t){
+ if(!dataReady)return;
+ const q=sampleAt(t);
+ applyJoints(q);syncSlider(q);
+ timeline.value=String(t);
+ document.getElementById('currentTime').textContent=formatTime(t);
+ document.getElementById('operationHint').textContent='Recorded motion · '+(q.state||'Idle')+' · CSV time '+formatTime(t);
+}
+playBtn.addEventListener('click',()=>{
+ if(!dataReady)return;
+ if(playTime>=logRows[logRows.length-1].t)playTime=0;
+ playing=!playing;playBtn.textContent=playing?'Ⅱ Pause':'▶ Play replay';
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+ playing=false;playTime=0;playBtn.textContent='▶ Play replay';renderAt(0);
+});
+timeline.addEventListener('input',()=>{
+ playing=false;playBtn.textContent='▶ Play replay';playTime=Number(timeline.value);renderAt(playTime);
+});
+speedBtns.forEach(b=>b.addEventListener('click',()=>{
+ playSpeed=Number(b.dataset.speed);speedBtns.forEach(x=>x.classList.toggle('selected',x===b));
+}));
+
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=lastFrame?Math.min((now-lastFrame)/1000,.06):0;lastFrame=now;
+ if(playing&&dataReady){
+   playTime+=dt*playSpeed;
+   const max=logRows[logRows.length-1].t;
+   if(playTime>=max){playTime=max;playing=false;playBtn.textContent='▶ Replay again';}
+   renderAt(playTime);
+ }
+ controls.update();
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+fitRenderer();
+
+(async function init(){
+ try{
+   buildCell();
+   try{await buildRobot();}
+   catch(meshError){
+     console.warn('Robot mesh loading problem; using simple SCARA model.',meshError);
+     robot.clear();addFallbackRobot();buildCell();
+     loadnote.innerHTML='<div><strong>Showing simplified SCARA model</strong><br><span style="color:#7f93a8">The original link meshes could not be loaded in this browser.</span></div>';
+   }
+   await loadMotion();
+   renderAt(0);
+   loadnote.classList.add('hidden');
+   document.getElementById('stateBadge').textContent='READY';
+   document.getElementById('stateBadge').className='state';
+ }catch(err){
+   console.error(err);
+   loadnote.innerHTML='<div><strong>3D viewer could not load the project data.</strong><br><span style="color:#9aadc0">Open this page through GitHub Pages or a local web server, and check your internet connection.</span><br><small style="color:#74879c">'+String(err.message||err)+'</small></div>';
+   document.getElementById('stateBadge').textContent='DATA ERROR';
+   document.getElementById('stateBadge').className='state error';
+ }
+})();
+</script>
+</body>
+</html>

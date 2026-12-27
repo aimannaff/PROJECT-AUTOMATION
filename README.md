@@ -4,6 +4,20 @@
 
 ### Automated IC Pick-and-Place for PCB Assembly
 
+### Interactive 3D website
+
+An interactive website is available in [index.html](index.html). It includes a 3D SCARA model, recorded joint-motion replay, playback speed and timeline controls, manual joint sliders, workcell layout, simulation videos and project results.
+
+To publish it with GitHub Pages:
+1. Open the repository **Settings**.
+2. Select **Pages** in the left menu.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select branch **main** and folder **/ (root)**, then click **Save**.
+5. After GitHub finishes publishing, open: https://aimannaff.github.io/PROJECT-AUTOMATION/
+
+The 3D viewer reads the robot mesh text files and recorded joint log from this repository. It is a browser-based replay and is not a live connection to CoppeliaSim or a physical robot.
+
+
 This project uses an **Epson LS3-B401S SCARA robot** in **CoppeliaSim**. The robot picks integrated circuit (IC) components from trays and places them on a printed circuit board (PCB).
 
 <p align="center"><img src="images/banner.png" width="100%" alt="Project banner"></p>

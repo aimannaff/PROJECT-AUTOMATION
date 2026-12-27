@@ -385,7 +385,7 @@ const darkMetal = new THREE.MeshStandardMaterial({color:0x273746,metalness:0.55,
 const accent = new THREE.MeshStandardMaterial({color:0xe45f54,metalness:0.32,roughness:0.38});
 const cyan = new THREE.MeshStandardMaterial({color:0x5bd7ee,emissive:0x124b59,metalness:0.2,roughness:0.35});
 const robot = new THREE.Group(); scene.add(robot);
-let j1,j2,j3,j4,carryChip,pathLine,logRows=[],poseRows=[],placedMeshes=[];
+let j1,j2,j3,j4,qfpCarry,soicCarry,pathLine,logRows=[],boardGroup,boardChips=[],stateTransitions=[],motionSegments=[];
 let pathVisible=true, playing=false, playTime=0, playSpeed=1, lastFrame=0, dataReady=false;
 const durationLabel=document.getElementById('totalTime');
 const timeline=document.getElementById('timeline');
@@ -458,14 +458,14 @@ function makeToolChip(){
  j4.add(carryChip); carryChip.visible=false;
 }
 function buildCell(){
- // Raised robot pedestal and basic workbench furniture.
- makeCylinder(.065,.075,.14,darkMetal,0,0,.07,robot);
+ // Workbench furniture around the robot base.
  const table=new THREE.Mesh(new THREE.BoxGeometry(.82,.62,.018),new THREE.MeshStandardMaterial({color:0x293847,metalness:.42,roughness:.55}));
  table.position.set(.20,0,-.012); scene.add(table);
  // Conveyor and PCB.
  makeBox(.72,.16,.018,darkMetal,.28,0,.006);
  for(let x=-.03;x<.61;x+=.10) makeCylinder(.012,.012,.14,lightSilver,x,0,.016);
- const board=new THREE.Group(); board.position.set(.30,0,.0494); scene.add(board);
+ boardGroup=new THREE.Group(); boardGroup.position.set(.30,-.50,.0494); scene.add(boardGroup);
+ const board=boardGroup;
  makeBox(.15,.09,.028,new THREE.MeshStandardMaterial({color:0x17694f,metalness:.12,roughness:.7}),0,0,0,board);
  makeBox(.142,.082,.001, new THREE.MeshStandardMaterial({color:0x247d5e,metalness:.08,roughness:.8}),0,0,.0145,board);
  // PCB pad markers.
@@ -493,16 +493,18 @@ function buildCell(){
    const packageMesh=chipGroup(p[2]);
    packageMesh.position.set(p[0],p[1],.0158);
    packageMesh.visible=false;
-   board.add(packageMesh); placedMeshes.push(packageMesh);
+   board.add(packageMesh); boardChips.push(packageMesh);
  });
  const light=makeCylinder(.008,.008,.003,cyan,.0,0,.31,scene);
 }
 function makeTool(){
- const cup=makeCylinder(.010,.014,.012,darkMetal,0,0,-.177,j4);
- const nozzle=makeCylinder(.004,.004,.016,cyan,0,0,-.188,j4);
- carryChip=chipGroup('QFP');
- carryChip.position.set(0,0,-.198);
- j4.add(carryChip); carryChip.visible=false;
+ makeCylinder(.010,.014,.016,darkMetal,0,0,-.1635,j4);
+ makeCylinder(.004,.004,.020,cyan,0,0,-.1575,j4);
+ makeCylinder(.008,.008,.006,lightSilver,0,0,-.1745,j4);
+ const suction = new THREE.Mesh(new THREE.ConeGeometry(.0065,.006,24),new THREE.MeshStandardMaterial({color:0x171c22,roughness:.8}));
+ suction.position.set(0,0,-.179); suction.rotation.x=Math.PI; j4.add(suction);
+ qfpCarry=chipGroup('QFP'); qfpCarry.position.set(0,0,-.190); j4.add(qfpCarry); qfpCarry.visible=false;
+ soicCarry=chipGroup('SOIC'); soicCarry.position.set(0,0,-.190); j4.add(soicCarry); soicCarry.visible=false;
 }
 async function buildRobot(){
  const base=await fetchMesh('base.txt',silver,[0,0,0],robot);
@@ -561,6 +563,18 @@ async function loadMotion(){
    scene.add(pathLine);
  }
  const maxT=logRows[logRows.length-1].t;
+ stateTransitions=[]; motionSegments=[];
+ for(let i=0;i<logRows.length;i++){
+   if(i===0||logRows[i].state!==logRows[i-1].state) stateTransitions.push({t:logRows[i].t,state:logRows[i].state});
+ }
+ let currentCycle=-1;
+ for(let i=0;i<stateTransitions.length;i++){
+   const tr=stateTransitions[i];
+   if(tr.state==='Loading PCB') currentCycle++;
+   if(tr.state.startsWith('Picking ')||tr.state.startsWith('Placing ')){
+     motionSegments.push({start:tr.t,end:stateTransitions[i+1]?.t??maxT,state:tr.state,cycle:currentCycle});
+   }
+ }
  timeline.max=String(maxT); timeline.value='0';
  durationLabel.textContent='/ '+formatTime(maxT);
  dataReady=true;
@@ -628,10 +642,46 @@ function syncSlider(q){
  document.getElementById('m3Label').textContent=document.getElementById('m3').value+' mm';
  document.getElementById('m4Label').textContent=document.getElementById('m4').value+'°';
 }
+function updateWorkpiece(q,t){
+ if(!boardGroup)return;
+ const transitions=stateTransitions;
+ let activeTransition=null,cycle=-1,lastLoad=null,nextLoad=null;
+ for(let i=0;i<transitions.length;i++){
+   if(transitions[i].t<=t) activeTransition=transitions[i];
+   if(transitions[i].state==='Loading PCB'){
+     if(transitions[i].t<=t){cycle++;lastLoad=transitions[i];}
+     else if(!nextLoad){nextLoad=transitions[i];}
+   }
+ }
+ const state=activeTransition?.state||'Waiting for PCB';
+ const index=activeTransition?transitions.indexOf(activeTransition):-1;
+ const end=transitions[index+1]?.t??(logRows[logRows.length-1]?.t||t);
+ const start=activeTransition?.t??0;
+ const u=Math.max(0,Math.min(1,(t-start)/Math.max(.001,end-start)));
+ if(state==='Loading PCB') boardGroup.position.y=-.50+.50*u;
+ else if(state==='Unloading PCB') boardGroup.position.y=.50*u;
+ else if(state==='Magazine elevator') boardGroup.position.y=.50;
+ else if(!lastLoad) boardGroup.position.y=-.50;
+ else boardGroup.position.y=0;
+ let completed=0,activeCarry=null;
+ for(const seg of motionSegments){
+   if(seg.cycle!==cycle) continue;
+   if(seg.state.startsWith('Placing ')){
+     if(seg.end<=t) completed++;
+     else if(seg.start<=t&&t<seg.end) activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
+   } else if(seg.state.startsWith('Picking ')&&seg.start<=t&&t<seg.end){
+     const pickComplete=seg.start+.58*(seg.end-seg.start);
+     if(t>=pickComplete) activeCarry=seg.state.endsWith('SOIC')?'SOIC':'QFP';
+   }
+ }
+ boardChips.forEach((chip,i)=>chip.visible=i<Math.min(completed,boardChips.length));
+ qfpCarry.visible=activeCarry==='QFP';
+ soicCarry.visible=activeCarry==='SOIC';
+}
 function renderAt(t){
  if(!dataReady)return;
  const q=sampleAt(t);
- applyJoints(q);syncSlider(q);
+ applyJoints(q);syncSlider(q);updateWorkpiece(q,t);
  timeline.value=String(t);
  document.getElementById('currentTime').textContent=formatTime(t);
  document.getElementById('operationHint').textContent='Recorded motion · '+(q.state||'Idle')+' · CSV time '+formatTime(t);
@@ -672,7 +722,7 @@ fitRenderer();
    try{await buildRobot();}
    catch(meshError){
      console.warn('Robot mesh loading problem; using simple SCARA model.',meshError);
-     robot.clear();addFallbackRobot();buildCell();
+     robot.clear();addFallbackRobot();
      loadnote.innerHTML='<div><strong>Showing simplified SCARA model</strong><br><span style="color:#7f93a8">The original link meshes could not be loaded in this browser.</span></div>';
    }
    await loadMotion();

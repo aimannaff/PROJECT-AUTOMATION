@@ -461,12 +461,31 @@ function makeToolChip(){
  j4.add(soicCarry); soicCarry.visible=false;
 }
 function buildCell(){
- // Workbench furniture around the robot base.
- const table=new THREE.Mesh(new THREE.BoxGeometry(.82,.62,.018),new THREE.MeshStandardMaterial({color:0x293847,metalness:.42,roughness:.55}));
- table.position.set(.20,0,-.012); scene.add(table);
- // Conveyor and PCB.
- makeBox(.72,.16,.018,darkMetal,.28,0,.006);
- for(let x=-.03;x<.61;x+=.10) makeCylinder(.012,.012,.14,lightSilver,x,0,.016);
+ // Workbench and low-profile conveyor, following the CoppeliaSim scene layout.
+ const table=new THREE.Mesh(new THREE.BoxGeometry(.96,1.25,.018),new THREE.MeshStandardMaterial({color:0x293847,metalness:.42,roughness:.55}));
+ table.position.set(.18,0,-.012); scene.add(table);
+
+ // Conveyor runs along Y. The former tall white cylinders were incorrectly
+ // oriented rollers; replace them with side frames and a flat dark belt.
+ const beltX=.30;
+ const railMat=new THREE.MeshStandardMaterial({color:0x3b4c5d,metalness:.48,roughness:.48});
+ const beltMat=new THREE.MeshStandardMaterial({color:0x182431,metalness:.22,roughness:.86});
+ const beltMarkMat=new THREE.MeshStandardMaterial({color:0x526171,metalness:.28,roughness:.74});
+ for(const side of [-1,1]){
+   makeBox(.03,1.10,.05,darkMetal,beltX+side*.065,0,.025);
+   makeBox(.006,1.08,.012,railMat,beltX+side*.049,0,.056);
+ }
+ makeBox(.10,1.08,.006,beltMat,beltX,0,.057);
+ for(let i=0;i<12;i++){
+   const y=-.53+i*(1.06/11);
+   makeBox(.085,.006,.0006,beltMarkMat,beltX,y,.0603);
+ }
+ const endRollerGeo=new THREE.CylinderGeometry(.026,.026,.105,32);
+ endRollerGeo.rotateZ(Math.PI/2);
+ for(const y of [-.525,.525]){
+   const roller=new THREE.Mesh(endRollerGeo,darkMetal);
+   roller.position.set(beltX,y,.027); scene.add(roller);
+ }
  boardGroup=new THREE.Group(); boardGroup.position.set(.30,-.50,.0494); scene.add(boardGroup);
  const board=boardGroup;
  makeBox(.15,.09,.028,new THREE.MeshStandardMaterial({color:0x17694f,metalness:.12,roughness:.7}),0,0,0,board);
